@@ -13,6 +13,7 @@ state/
 site/ews_news/data/
 site/ai_news/data/
 site/ai_news/products/data/
+site/ai_news/countries/data/
 
 # OS / editor
 .DS_Store

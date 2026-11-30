@@ -92,6 +92,10 @@ def test_analysis_once_per_article_and_assessment_cached(ai_config):
         calls.append(kw)
         if "KNOWN PRODUCTS" in kw["messages"][0]["content"]:
             text = json.dumps({"products": [mention("JMA AI nowcast (unnamed)", "testing", inst="JMA", named=False)]})
+        elif "You check claims" in kw["messages"][0]["content"]:      # countries.py
+            text = json.dumps({"claims": [
+                {"index": 0, "institution": "JMA", "institution_type": "NMHS",
+                 "reason": "Trial", "stage": "testing"}]})
         else:
             text = json.dumps({"assessment": "JMA is testing it.", "status_basis": "Testing at JMA"})
         return NS(content=[NS(type="text", text=text)],

@@ -1,0 +1,9 @@
+# AI countries page: your own corrections. They win over the automatic status
+# and are marked "Manually reviewed" on the page, with your note.
+#
+#   "PH":                       # two-letter country code, always in quotes
+#     status: 2                 # 1, 2, 3, or none (= show as not classified)
+#     note: Why the automatic status was corrected (shown on the page).
+#
+# Apply without any API cost:
+#   python -m ews_news --topic ai products --no-api

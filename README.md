@@ -63,6 +63,14 @@ collect ──► pre-filter ──► classify (Claude) ──► cluster into 
    status follows the rule above (most advanced stage wins) and a short
    assessment is written per product. About $0.03 per week.
 
+8. **Weekly AI status by country** (`ews_news/countries.py`, after step 7):
+   every claim that a public institution uses an AI product is checked once,
+   three times independently, and the lowest stage counts. A fixed rule then
+   sets the country's status (1 fully integrated, 2 being tested, 3 scouting).
+   Correct a country in `config/topics/ai/country_overrides.yaml`, then run
+   `python -m ews_news --topic ai products --no-api`. The page shows what the
+   collected news reports, not an official assessment.
+
 ## Costs
 
 All Claude calls are logged with their cost in each topic's `api_usage`

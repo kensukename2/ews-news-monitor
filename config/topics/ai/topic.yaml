@@ -21,3 +21,8 @@ cluster:
 
 collect:
   lookback_days: 10     # AI announcements are less frequent than hazard news
+
+countries:
+  # AI countries page: how many different AI products must be in routine use at
+  # the national meteorological / hydrological service for status 1.
+  integrated_min_products: 1

@@ -385,6 +385,7 @@ def aggregate(conn, config, _story_merges=None) -> int:
                 "key": key, "names": Counter(), "aliases": set(), "named": False,
                 "developers": Counter(), "developer_types": Counter(), "types": Counter(),
                 "areas": Counter(), "released": False, "deployments": {}, "evidence": [],
+                "reports": [],
                 "canonical": canonical})
             e["names"][p["name"]] += 1
             e["aliases"].update(a for a in p.get("aliases") or [] if a)
@@ -399,6 +400,14 @@ def aggregate(conn, config, _story_merges=None) -> int:
             for d in p.get("deployments") or []:
                 if _PLACEHOLDER.search(d["institution"] or "") or not (d["institution"] or "").strip():
                     continue
+                # Every single claim with its article (used by countries.py).
+                e["reports"].append({
+                    "item_id": r["item_id"], "mention": p["name"],   # name before merging
+                    "institution": d["institution"], "type": d["type"],
+                    "country": (d.get("country") or "").upper() or None, "stage": d["stage"],
+                    "date": date, "title": r["title"], "title_en": cls.get("title_en"),
+                    "url": r["url"], "source_name": r["source_name"], "language": r["language"],
+                    "summary_en": cls.get("summary_en")})
                 dk = _key(d.get("short_name") or d["institution"])
                 old = e["deployments"].get(dk)
                 if not old or _STAGE_RANK[d["stage"]] > _STAGE_RANK[old["stage"]] or \
@@ -440,6 +449,7 @@ def aggregate(conn, config, _story_merges=None) -> int:
             "first_mentioned": evidence[-1]["date"], "last_mentioned": evidence[0]["date"],
             "n_articles": len(evidence),
             "evidence": evidence,
+            "reports": e["reports"],
         }
         data["status"] = status_of(data)
         data["status_label"] = STATUS_LABELS[data["status"]]
@@ -550,6 +560,7 @@ def write_json(conn, config) -> dict:
     products = [db.loads(r[0]) for r in conn.execute("SELECT data_json FROM products")]
     for p in products:
         p.pop("evidence_hash", None)
+        p.pop("reports", None)
         for x in p["evidence"]:
             x.pop("item_id", None)
     products.sort(key=lambda p: (p["status"] if p["status"] != 4 else 2.5, -p["n_articles"],
@@ -591,5 +602,7 @@ def run_weekly(conn, config, budget, client, limit=200) -> dict:
     stats["assessment"] = assess(conn, config, budget, client) if client else {}
     out = write_json(conn, config)
     stats["counts"] = out["counts"]
+    from . import countries
+    stats["countries"] = countries.run(conn, config, budget, client)
     stats["cost_usd"] = round(budget.spent_run, 4)
     return stats

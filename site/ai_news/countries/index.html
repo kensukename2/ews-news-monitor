@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Status by Country | knaito.xyz</title>
+  <meta name="description" content="AI implementation status by country, based on reports in the AI News archive. Updated weekly.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../assets/news.css">
+</head>
+<body>
+<div class="page-wrapper">
+  <header class="site-header">
+    <div class="container">
+      <nav class="navbar" role="navigation" aria-label="main navigation">
+        <div class="navbar-brand">
+          <a class="navbar-item site-brand" href="/">knaito.xyz</a>
+          <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="site-menu">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          </a>
+        </div>
+        <div id="site-menu" class="navbar-menu">
+          <div class="navbar-start">
+            <a class="navbar-item" href="/">Home</a>
+            <a class="navbar-item" href="/ews_news/">EWS News</a>
+            <a class="navbar-item is-active" href="/ai_news/">AI News</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section pt-5">
+    <div class="container">
+      <div class="tabs page-tabs"><ul>
+        <li><a href="/ai_news/">News stories</a></li>
+        <li><a href="/ai_news/products/">AI products &amp; implementation status</a></li>
+        <li class="is-active"><a href="/ai_news/countries/">Status by country</a></li>
+      </ul></div>
+
+      <h1 class="title is-3">AI Implementation Status by Country</h1>
+      <p class="subtitle is-6">How far AI is used by National Meteorological and Hydrological Services (NMHSs) and other public institutions, according to the AI News archive.</p>
+
+      <div class="notification is-warning is-light is-size-7 py-3 px-4">
+        <strong>This is not a survey or an official assessment.</strong> It only reflects news collected here since <span id="archive-start">…</span>, in English, Japanese and Spanish. A country may be much further ahead than shown: AI already in use before then, or not covered by this news, is missing. Please check the linked articles before using a status.
+      </div>
+
+      <p class="updated">Last checked: <strong id="last-updated">…</strong> <span class="has-text-grey">(Europe/Zurich; updated weekly on Mondays)</span></p>
+      <div id="status-banner"></div>
+
+      <div class="columns is-multiline is-variable is-2 mb-1" id="summary"></div>
+
+      <form class="box filters" id="filters" autocomplete="off">
+        <div class="columns is-multiline is-variable is-2">
+          <div class="column is-12-mobile is-6-tablet is-5-desktop">
+            <label class="label is-small" for="f-search">Search</label>
+            <input class="input is-small" type="search" id="f-search" placeholder="e.g. Malawi, AEMET, MAZU">
+          </div>
+          <div class="column is-12-mobile is-6-tablet is-4-desktop"><label class="label is-small" for="f-region">WMO Region</label><div class="select is-small is-fullwidth"><select id="f-region"></select></div></div>
+          <div class="column is-12-mobile is-12-tablet is-3-desktop filter-actions">
+            <label class="checkbox is-size-7"><input type="checkbox" id="f-single"> Hide statuses based on one article</label>
+            <button type="reset" class="button is-small is-light">Reset filters</button>
+          </div>
+        </div>
+      </form>
+      <p class="result-count has-text-grey is-size-7" id="result-count"></p>
+
+      <div class="table-container">
+        <table class="table is-fullwidth is-hoverable products-table">
+          <thead><tr><th></th><th>Country</th><th>Status</th><th>What the reports say</th><th>Evidence</th></tr></thead>
+          <tbody id="country-rows"></tbody>
+        </table>
+      </div>
+      <div id="loading" class="has-text-grey has-text-centered py-6">Loading countries…</div>
+
+      <div id="unclassified" class="is-size-7" hidden>
+        <h2 class="title is-6 section-heading">In the news, but not classified</h2>
+        <p id="unclassified-list"></p>
+      </div>
+
+      <div class="content is-size-7 has-text-grey mt-5">
+        <p><strong>How the status is determined.</strong> Each claim that a public institution uses an AI product is checked three times by the Claude API against a summary of its article, and the lowest stage counts. The check can confirm or lower a stage, never raise it. A fixed rule then sets the status, and the most advanced one wins:</p>
+        <ul>
+          <li><strong>1 AI fully integrated:</strong> at least <span id="min-products">…</span> in routine use at the NMHS. This does not mean that AI is used throughout the service.</li>
+          <li><strong>2 AI being tested:</strong> the NMHS is testing AI<span id="status2-extra" hidden>, or uses AI routinely but with fewer products than status 1 needs</span>.</li>
+          <li><strong>3 Scouting phase:</strong> the NMHS is planning or researching AI, or another public institution (such as civil protection) is planning, researching, testing or using it.</li>
+        </ul>
+        <p>Companies, universities and intergovernmental centres such as ECMWF do not count towards a country's status.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container has-text-centered is-size-7">
+      Automatically assessed with the Claude API from published news; always check the original sources. · <a href="https://github.com/kensukename2/ews-news-monitor">Source code</a>
+    </div>
+  </footer>
+</div>
+<script src="../../site.js"></script>
+<script src="../../assets/countries.js"></script>
+</body>
+</html>

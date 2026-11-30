@@ -219,6 +219,7 @@ def aggregate(members: list) -> dict:
 
 
 def publish_extra(conn, config):
-    """Also write the AI products page data (built weekly by `products`)."""
-    from ..products import write_json
-    write_json(conn, config)
+    """Also write the AI products and countries page data (built weekly by `products`)."""
+    from .. import countries, products
+    products.write_json(conn, config)
+    countries.write_json(conn, config)

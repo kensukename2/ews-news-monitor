@@ -161,3 +161,27 @@ Each product:
 Names that refer to the same product can be merged in
 `config/topics/ai/product_aliases.yaml`; apply with
 `python -m ews_news --topic ai products --no-api` (no API cost).
+
+## AI countries page (`site/ai_news/countries/data/countries.json`)
+
+Built weekly with the products (`python -m ews_news --topic ai products`) by
+`ews_news/countries.py`, and rewritten from the database by every normal publish.
+
+| Field | Meaning |
+|---|---|
+| `last_checked_at`, `last_checked_local` | Latest check of a claim (UTC / Zurich). |
+| `archive_start` | Date of the oldest relevant article. |
+| `integrated_min_products` | Products needed for status 1 (`countries` in `config/topics/ai/topic.yaml`). |
+| `status_labels`, `counts` | Label and number of countries for status 1, 2 and 3. |
+| `countries` | Classified countries (below). |
+| `unclassified` | Countries in the news without a status: `code`, `name`, `wmo_region`, `n_articles_mentioning`, `note` and `reason` (`no_public_institution`, `not_confirmed`, `pending` or `manual`). |
+
+Each classified country: `code`, `name`, `wmo_region`, `n_articles_mentioning`,
+`status`, `status_label`, `automatic_status` (before any override), `manual`
+and `note` (from `config/topics/ai/country_overrides.yaml`), `summary`
+(written by code), `operational_products`, `n_supporting_articles`,
+`single_report` (the status rests on one article), `claims_waiting` (not
+checked yet, so not counted), `last_evidence` and `reports`. Each report has
+`institution`, `institution_type` (`NMHS` or `other_public`), `product`,
+`claimed_stage` (first extracted), `stage` (after the check), `reason`,
+`date`, `title`, `title_en`, `url`, `source_name` and `language`.

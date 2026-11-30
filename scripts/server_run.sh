@@ -46,10 +46,12 @@ for page in ews_news ai_news; do
     cp -r "site/$page/data/." "state/published/$page/"
   fi
 done
-if [ -f site/ai_news/products/data/products.json ]; then
-  mkdir -p state/published/ai_news/products
-  cp site/ai_news/products/data/products.json state/published/ai_news/products/
-fi
+for sub in products countries; do
+  if [ -f "site/ai_news/$sub/data/$sub.json" ]; then
+    mkdir -p "state/published/ai_news/$sub"
+    cp "site/ai_news/$sub/data/$sub.json" "state/published/ai_news/$sub/"
+  fi
+done
 (
   cd state
   git add -A
