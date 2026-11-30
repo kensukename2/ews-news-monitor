@@ -2,21 +2,15 @@
 
 Built weekly, after the products (products.py), from the same news archive:
 
-  1. collect_reports()  Every claim "institution X uses product Y at stage Z",
-                        with its article, for public institutions of a country.
-  2. check()            Claude re-reads the article summary behind each new
-                        claim, VOTES times independently; the lowest stage
-                        counts. It can confirm or LOWER a stage, never raise it
-                        ("expected to enter service" is planned, not
-                        operational). Each claim is checked once and the result
-                        kept, so a status only changes with new evidence.
-  3. status_of()        Fixed rule, no AI (below). Unchecked claims do not count.
-  4. write_json()       site/ai_news/countries/data/countries.json; applies
+  1. claims.py          Checks every claim "institution X uses product Y at
+                        stage Z" against its article (shared with products.py).
+  2. status_of()        Fixed rule, no AI (below). Unchecked claims do not count.
+  3. write_json()       site/ai_news/countries/data/countries.json; applies
                         config/topics/ai/country_overrides.yaml.
 
 Status (most advanced stage wins). "NMHS" = national meteorological or
 hydrological service:
-  1 fully integrated  at least `countries.integrated_min_products` (topic.yaml)
+  1 operational use   at least `countries.integrated_min_products` (topic.yaml)
                       different AI products in routine use at the NMHS
   2 being tested      AI tested at the NMHS, or in routine use but too few
                       products for status 1
@@ -26,7 +20,6 @@ Companies, universities and intergovernmental centres (e.g. ECMWF) never give
 a country a status: they do not show what its public services do.
 """
 
-import hashlib
 import json
 import logging
 from datetime import datetime, timezone
@@ -34,171 +27,15 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-from . import db
-from .budget import BudgetExceeded, usage_dict
+from . import claims, db
+from .claims import RANK
 from .config import ROOT
-from .schema import validate
 from .textutil import utcnow
 
 log = logging.getLogger("ews_news")
 
 PUBLIC = {"NMHS", "national_ews_agency", "other_national_agency"}
-RANK = {"unsupported": -1, "research": 0, "planned": 1, "testing": 2, "operational": 3}
-STATUS_LABELS = {1: "AI fully integrated", 2: "AI being tested", 3: "Scouting phase"}
-VOTES = 3              # independent checks per claim
-CHECK_VERSION = 1      # increase to re-check every claim after changing the prompt
-
-SCHEMA = {
-    "type": "object", "additionalProperties": False, "required": ["claims"],
-    "properties": {"claims": {"type": "array", "items": {
-        "type": "object", "additionalProperties": False,
-        "required": ["index", "institution", "institution_type", "reason", "stage"],
-        "properties": {
-            "index": {"type": "integer"},
-            "institution": {"type": "string"},
-            "institution_type": {"type": "string",
-                                 "enum": ["NMHS", "other_public", "not_public"]},
-            # Keep the reason BEFORE the stage: answers are written in this order, so
-            # the stage then follows from the reason instead of contradicting it.
-            "reason": {"type": "string"},
-            "stage": {"type": "string", "enum": list(RANK)},
-        }}}},
-}
-
-PROMPT = """You check claims about the use of AI by public institutions in {country}, for a \
-page read by staff of the World Meteorological Organization. A wrong claim about a country \
-is worse than a missing one, so be strict.
-
-Each CLAIM was extracted automatically from one news article: an institution, an AI \
-product and a stage. Compare it with that article's title and summary only (no outside \
-knowledge) and return every claim, by index, with:
-- institution: one consistent English name. If it is one of the KNOWN INSTITUTIONS \
-(also under another name or acronym), use that exact name.
-- institution_type: NMHS = the national meteorological and/or hydrological service, \
-including its own centres and regional offices (e.g. the US National Hurricane Center); \
-other_public = any other public body (civil protection, ministry, city, space agency); \
-not_public = company, university, research institute, international organisation, or a \
-vague group that is not one identifiable institution.
-- reason: at most 20 words: what the article says about use by THIS institution.
-- stage, following from that reason:
-  operational: clearly in routine use or launched for use now;
-  testing: clearly being tried, piloted or evaluated by this institution;
-  planned: announced, agreed, delivered or expected, but not yet in use or on trial \
-("will", "expected to", "is to enter service", an agreement, a prize or a competition);
-  research: studied or developed only;
-  unsupported: the article does not support the claim, or does not name this institution.
-  If in doubt between two stages, choose the lower one.
-
-KNOWN INSTITUTIONS: {known}
-
-CLAIMS:
-{claims}"""
-
-TABLE = """
-CREATE TABLE IF NOT EXISTS country_claims (
-    claim_id   TEXT PRIMARY KEY,        -- see claim_id(); each claim is checked once
-    code       TEXT NOT NULL,           -- ISO 3166-1 alpha-2
-    checked_at TEXT NOT NULL,
-    data_json  TEXT NOT NULL            -- {"institution", "institution_type", "reason", "stage"}
-);
-"""
-
-
-def collect_reports(conn, config) -> dict:
-    """{country code: [report, ...]} for public institutions (newest first)."""
-    out = {}
-    for (text,) in conn.execute("SELECT data_json FROM products ORDER BY key"):
-        p = db.loads(text)
-        for r in p.get("reports") or []:
-            if r["type"] in PUBLIC and r["country"] in config.countries:
-                out.setdefault(r["country"], []).append({**r, "product": p["name"]})
-    for reports in out.values():
-        reports.sort(key=lambda r: (r["date"], r["item_id"], r["product"], r["institution"]),
-                     reverse=True)
-    return out
-
-
-def claim_id(r: dict) -> str:
-    """Uses the product name as found in the article, so that merging product names
-    later does not trigger a new (possibly different) check."""
-    parts = [CHECK_VERSION, r["item_id"], r["mention"], r["institution"], r["type"],
-             r["country"], r["stage"]]
-    return hashlib.sha1(db.dumps(parts).encode()).hexdigest()
-
-
-def combine(claim: dict, votes: list) -> dict:
-    """Lowest stage of all votes, never above the original claim. A vote that does not
-    return the claim (None) counts as unsupported."""
-    if any(v is None for v in votes):
-        return {"institution": claim["institution"], "institution_type": "not_public",
-                "reason": "Not confirmed by the check", "stage": "unsupported"}
-    lowest = min(votes, key=lambda v: RANK[v["stage"]])
-    types = {v["institution_type"] for v in votes}
-    # The most cautious type counts too, and another public body cannot become an NMHS.
-    kind = ("not_public" if "not_public" in types else
-            "NMHS" if types == {"NMHS"} and claim["type"] == "NMHS" else "other_public")
-    return {"institution": votes[0]["institution"], "institution_type": kind,
-            "reason": lowest["reason"], "stage": min(lowest["stage"], claim["stage"], key=RANK.get)}
-
-
-def _verdicts(conn) -> dict:
-    conn.executescript(TABLE)
-    return {r["claim_id"]: {**db.loads(r["data_json"]), "checked_at": r["checked_at"],
-                            "code": r["code"]}
-            for r in conn.execute("SELECT * FROM country_claims")}
-
-
-def check(conn, config, budget, client) -> dict:
-    """Check all claims not checked before, country by country."""
-    verdicts = _verdicts(conn)
-    model = config.settings["classify"]["model"]
-    stats = {"claims_checked": 0, "countries": 0, "errors": 0, "budget_stopped": False}
-    for code, reports in sorted(collect_reports(conn, config).items()):
-        new = [r for r in reports if claim_id(r) not in verdicts][:40]
-        if not new:
-            continue
-        known = sorted({v["institution"] for v in verdicts.values() if v["code"] == code
-                        and v["institution_type"] != "not_public"})
-        prompt = PROMPT.format(
-            country=config.countries[code]["name"], known="; ".join(known) or "(none yet)",
-            claims="\n".join(json.dumps({
-                "index": i, "institution": r["institution"], "product": r["mention"],
-                "claimed_stage": r["stage"], "date": r["date"],
-                "article_title": r["title_en"] or r["title"], "article_summary": r["summary_en"],
-            }, ensure_ascii=False) for i, r in enumerate(new)))
-        max_tokens = min(8000, 500 + 150 * len(new))
-        votes = []
-        try:
-            for _ in range(VOTES):
-                budget.check(budget.cost(model, {"input_tokens": 1200 + 300 * len(new),
-                                                 "output_tokens": max_tokens}))
-                resp = client.messages.create(
-                    model=model, max_tokens=max_tokens, thinking={"type": "disabled"},
-                    output_config={"effort": "low",
-                                   "format": {"type": "json_schema", "schema": SCHEMA}},
-                    messages=[{"role": "user", "content": prompt}])
-                budget.record("countries", model, usage_dict(resp.usage))
-                answer = json.loads(next(b.text for b in resp.content if b.type == "text"))
-                errors = validate(answer, SCHEMA)
-                if errors:
-                    raise ValueError(errors[:2])
-                votes.append({a["index"]: a for a in answer["claims"]})
-        except BudgetExceeded as e:
-            log.warning("countries: %s", e)
-            stats["budget_stopped"] = True
-            break
-        except Exception as e:      # all votes are needed: try again next week
-            log.warning("countries: check of %s failed: %s", code, e)
-            stats["errors"] += 1
-            continue
-        for i, r in enumerate(new):
-            conn.execute("INSERT OR REPLACE INTO country_claims VALUES (?,?,?,?)",
-                         (claim_id(r), code, utcnow(),
-                          db.dumps(combine(r, [v.get(i) for v in votes]))))
-        conn.commit()
-        stats["claims_checked"] += len(new)
-        stats["countries"] += 1
-    return stats
+STATUS_LABELS = {1: "AI in operational use", 2: "AI being tested", 3: "Scouting phase"}
 
 
 def status_of(reports: list, min_products: int = 1):
@@ -245,10 +82,12 @@ def summarise(reports: list) -> str:
 
 
 def build(conn, config, overrides: dict = None) -> dict:
-    verdicts = _verdicts(conn)
+    verdicts = claims.load(conn)
     min_products = (config.settings.get("countries") or {}).get("integrated_min_products", 1)
     overrides = load_overrides(config) if overrides is None else overrides
-    current = collect_reports(conn, config)
+    current = {code: [r for r in reports if r["type"] in PUBLIC]
+               for code, reports in claims.collect(conn, config).items() if code}
+    current = {code: reports for code, reports in current.items() if reports}
 
     # Countries that appear in the news at all, so the page can list those without a status.
     mentioned = {}
@@ -262,7 +101,7 @@ def build(conn, config, overrides: dict = None) -> dict:
         info = config.countries[code]
         checked, waiting = [], 0
         for r in current.get(code, []):
-            v = verdicts.get(claim_id(r))
+            v = verdicts.get(claims.claim_id(r))
             if v is None:
                 waiting += 1
                 continue
@@ -284,7 +123,7 @@ def build(conn, config, overrides: dict = None) -> dict:
             continue
         supporting = {r["item_id"] for r in basis}
         reports = sorted((r for r in checked
-                          if RANK[r["stage"]] >= 0 and r["institution_type"] != "not_public"),
+                          if RANK[r["stage"]] >= 0 and r["institution_type"] in ("NMHS", "other_public")),
                          key=lambda r: (RANK[r["stage"]], r["date"]), reverse=True)
         classified.append({
             **base, "status": status, "status_label": STATUS_LABELS[status],
@@ -329,9 +168,3 @@ def write_json(conn, config) -> dict:
     tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     tmp.replace(path)
     return out
-
-
-def run(conn, config, budget, client) -> dict:
-    stats = check(conn, config, budget, client) if client else {"claims_checked": 0}
-    stats["counts"] = write_json(conn, config)["counts"]
-    return stats

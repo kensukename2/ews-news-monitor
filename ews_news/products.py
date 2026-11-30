@@ -15,6 +15,9 @@ Built from the AI News archive (topic "ai"):
      dedupe()            One short Claude call (only when the product list
                          changed) finds remaining duplicates, e.g. an
                          "(unnamed)" description of a named product.
+     claims.check()      Checks each claim about an NMHS, WMO centre or other
+                         public institution against its article. Only
+                         checked stages count for the status (aggregate()).
   3. assess()            Claude writes a 2-3 sentence assessment per product,
                          only for products with new evidence.
   4. write_json()        site/ai_news/products/data/products.json for the page
@@ -39,7 +42,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-from . import db
+from . import claims, db
 from .budget import BudgetExceeded, usage_dict
 from .config import ROOT
 from .schema import validate
@@ -136,7 +139,9 @@ implementation status of the AI product below, for WMO staff following AI in Nat
 Meteorological and Hydrological Services (NMHSs). Say who uses or tests it and since when \
 (from the evidence dates), and what is still missing for operational use at NMHSs, if \
 anything. Use only the evidence given. Its status is: {status_label}. Do not contradict \
-it and do not explain how the status was determined.
+it and do not explain how the status was determined. The stages under "deployments" \
+have been checked: never describe a more advanced stage than those, even if an evidence \
+summary sounds more advanced.
 Also give status_basis: at most 12 words, e.g. "Operational at ECMWF since Oct 2026" or \
 "Tested by KMSA and ECMWF; no operational use yet".
 
@@ -357,6 +362,7 @@ def _strip_developer(name: str, developer) -> str:
 def aggregate(conn, config, _story_merges=None) -> int:
     """Rebuild the products table from all mentions (no API calls)."""
     aliases = load_aliases(config, conn)
+    verdicts = claims.load(conn)
     rows = conn.execute(
         "SELECT m.item_id, m.data_json AS mentions, i.title, i.url, i.source_name, i.language, "
         "i.published_at, i.collected_at, i.story_id, c.data_json AS cls FROM product_mentions m "
@@ -385,7 +391,7 @@ def aggregate(conn, config, _story_merges=None) -> int:
                 "key": key, "names": Counter(), "aliases": set(), "named": False,
                 "developers": Counter(), "developer_types": Counter(), "types": Counter(),
                 "areas": Counter(), "released": False, "deployments": {}, "evidence": [],
-                "reports": [],
+                "reports": [], "inst_keys": {}, "waiting": 0, "corrected": 0,
                 "canonical": canonical})
             e["names"][p["name"]] += 1
             e["aliases"].update(a for a in p.get("aliases") or [] if a)
@@ -400,6 +406,8 @@ def aggregate(conn, config, _story_merges=None) -> int:
             for d in p.get("deployments") or []:
                 if _PLACEHOLDER.search(d["institution"] or "") or not (d["institution"] or "").strip():
                     continue
+                if d.get("short_name") and _key(d["short_name"]) == _key(p["name"]):
+                    continue                            # the product itself, not an institution
                 # Every single claim with its article (used by countries.py).
                 e["reports"].append({
                     "item_id": r["item_id"], "mention": p["name"],   # name before merging
@@ -408,14 +416,34 @@ def aggregate(conn, config, _story_merges=None) -> int:
                     "date": date, "title": r["title"], "title_en": cls.get("title_en"),
                     "url": r["url"], "source_name": r["source_name"], "language": r["language"],
                     "summary_en": cls.get("summary_en")})
-                dk = _key(d.get("short_name") or d["institution"])
+                stage, type_, institution, reason = d["stage"], d["type"], d["institution"], None
+                report = e["reports"][-1]
+                if claims.needs_check(report):
+                    v = verdicts.get(claims.claim_id(report))
+                    if v is None:                       # not checked yet: does not count
+                        e["waiting"] += 1
+                        continue
+                    if v["stage"] != d["stage"]:
+                        e["corrected"] += 1
+                    if v["stage"] == "unsupported":     # the article does not say this
+                        continue
+                    stage, institution, reason = v["stage"], v["institution"], v["reason"]
+                    type_ = {"not_public": "other",
+                             "other_public": (d["type"] if d["type"] not in ELIGIBLE
+                                              else "other_national_agency")}.get(
+                                                  v["institution_type"], v["institution_type"])
+                # The same institution may appear by full name or by acronym.
+                names = [_key(n) for n in (institution, d.get("short_name")) if n]
+                dk = next((e["inst_keys"][n] for n in names if n in e["inst_keys"]), names[0])
+                for n in names:
+                    e["inst_keys"].setdefault(n, dk)
                 old = e["deployments"].get(dk)
-                if not old or _STAGE_RANK[d["stage"]] > _STAGE_RANK[old["stage"]] or \
-                        (d["stage"] == old["stage"] and date > old["last_date"]):
+                if not old or _STAGE_RANK[stage] > _STAGE_RANK[old["stage"]] or \
+                        (stage == old["stage"] and date > old["last_date"]):
                     e["deployments"][dk] = {
-                        "institution": d["institution"], "short_name": d.get("short_name"),
-                        "type": d["type"], "country": (d.get("country") or "").upper() or None,
-                        "stage": d["stage"], "eligible": d["type"] in ELIGIBLE,
+                        "institution": institution, "short_name": d.get("short_name"),
+                        "type": type_, "country": (d.get("country") or "").upper() or None,
+                        "stage": stage, "eligible": type_ in ELIGIBLE, "check_reason": reason,
                         "last_date": max(date, old["last_date"]) if old else date}
             e["evidence"].append({
                 "item_id": r["item_id"], "story_id": r["story_id"], "date": date,
@@ -450,10 +478,14 @@ def aggregate(conn, config, _story_merges=None) -> int:
             "n_articles": len(evidence),
             "evidence": evidence,
             "reports": e["reports"],
+            "claims_waiting": e["waiting"], "claims_corrected": e["corrected"],
         }
         data["status"] = status_of(data)
         data["status_label"] = STATUS_LABELS[data["status"]]
-        ehash = hashlib.sha1(db.dumps([x["item_id"] for x in evidence]).encode()).hexdigest()
+        # Also the stages: a corrected stage needs a new assessment text.
+        ehash = hashlib.sha1(db.dumps(
+            [data["status"], [x["item_id"] for x in evidence],
+             [[d["institution"], d["type"], d["stage"]] for d in deployments]]).encode()).hexdigest()
         prev = old.get(key, {})
         if prev.get("evidence_hash") == ehash:          # keep the existing assessment
             data["assessment"] = prev.get("assessment")
@@ -553,12 +585,37 @@ def assess(conn, config, budget, client) -> dict:
 
 # ------------------------------------------------------------------ 4. output
 
+def load_overrides(config) -> dict:
+    """config/topics/ai/product_overrides.yaml: {product key: {status, note, source}}."""
+    path = ROOT / "config" / "topics" / config.topic / "product_overrides.yaml"
+    data = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
+    out = {}
+    for name, o in data.items():
+        o = o or {}
+        if o.get("status") not in STATUS_LABELS or not str(o.get("source") or "").startswith("http"):
+            log.warning("product_overrides.yaml: ignoring %s (needs status 1-4 and a source link)", name)
+            continue
+        out[_key(str(name))] = {"status": o["status"], "note": o.get("note") or "", "source": o["source"]}
+    return out
+
+
 def write_json(conn, config) -> dict:
     """site/ai_news/products/data/products.json (see docs/data-schema.md)."""
     ensure_tables(conn)
     tz = config.settings["timezone"]
     products = [db.loads(r[0]) for r in conn.execute("SELECT data_json FROM products")]
+    overrides = load_overrides(config)
+    unused = set(overrides) - {_key(p["name"]) for p in products}
+    if unused:
+        log.warning("product_overrides.yaml: no such product on the page: %s", ", ".join(sorted(unused)))
     for p in products:
+        o = overrides.get(_key(p["name"]))
+        p["manual"], p["automatic_status"] = bool(o), p["status"]
+        if o:
+            if o["status"] != p["status"]:      # the automatic text would contradict it
+                p["assessment"] = p["status_basis"] = None
+            p.update(status=o["status"], status_label=STATUS_LABELS[o["status"]],
+                     note=o["note"], note_source=o["source"])
         p.pop("evidence_hash", None)
         p.pop("reports", None)
         for x in p["evidence"]:
@@ -599,10 +656,13 @@ def run_weekly(conn, config, budget, client, limit=200) -> dict:
             stats["merged"] = 0
         if stats["merged"]:
             stats["products"] = aggregate(conn, config)
+        stats["claims"] = claims.check(conn, config, budget, client)
+        if stats["claims"]["claims_checked"]:
+            stats["products"] = aggregate(conn, config)
     stats["assessment"] = assess(conn, config, budget, client) if client else {}
     out = write_json(conn, config)
     stats["counts"] = out["counts"]
     from . import countries
-    stats["countries"] = countries.run(conn, config, budget, client)
+    stats["countries"] = countries.write_json(conn, config)["counts"]
     stats["cost_usd"] = round(budget.spent_run, 4)
     return stats

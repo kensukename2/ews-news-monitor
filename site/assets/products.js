@@ -62,7 +62,7 @@
 
   function row(p, i) {
     const deps = p.deployments.map((d) =>
-      '<span class="dep' + (d.eligible ? " is-eligible" : "") + '" title="' + esc(DEV_TYPES[d.type] || d.type) + '">' +
+      '<span class="dep' + (d.eligible ? " is-eligible" : "") + '" title="' + esc((DEV_TYPES[d.type] || d.type) + (d.check_reason ? ". Check: " + d.check_reason : "")) + '">' +
       esc(d.short_name || d.institution) + ': <span class="stage-' + esc(d.stage) + '">' + esc(STAGE_LABEL[d.stage] || d.stage) +
       "</span></span>").join(" ") || '<span class="has-text-grey">—</span>';
     const evidence = p.evidence.map((x) =>
@@ -76,14 +76,23 @@
       '<td><strong>' + esc(p.name) + "</strong>" + (p.is_named ? "" : ' <span class="tag is-light is-small">unnamed</span>') +
       (p.aliases.length ? '<br><span class="is-size-7 has-text-grey">also: ' + esc(p.aliases.slice(0, 4).join(", ")) + "</span>" : "") +
       '<br><span class="is-size-7">' + esc(p.developer || "—") + ' <span class="has-text-grey">(' + esc(DEV_TYPES[p.developer_type] || p.developer_type) + ")</span></span></td>" +
-      '<td><span class="tag ' + STATUS_CLASS[p.status] + '" title="' + esc(p.status_label) + '">' + p.status + " · " + esc(STATUS_SHORT[p.status]) + "</span></td>" +
+      '<td><span class="tag ' + STATUS_CLASS[p.status] + '" title="' + esc(p.status_label) + '">' + p.status + " · " + esc(STATUS_SHORT[p.status]) + "</span>" +
+      (p.manual ? '<br><span class="tag is-link is-light mt-1">Manually reviewed</span>' : "") + "</td>" +
       '<td class="is-size-7">' + deps + "</td>" +
       '<td class="is-size-7">' + esc(TYPES[p.product_type] || p.product_type) + "<br>" +
       esc(p.areas.map((a) => (AREAS[a] || a).split(" &")[0]).join(", ")) + "</td>" +
       '<td class="is-size-7">' + p.n_articles + "<br>" + esc(fmtDate(p.last_mentioned)) + "</td></tr>" +
       '<tr class="detail-row" data-i="' + i + '" hidden><td></td><td colspan="5">' +
-      (p.assessment ? '<p class="mb-2">' + esc(p.assessment) + "</p>" : '<p class="has-text-grey mb-2">Assessment pending (next weekly update).</p>') +
+      (p.manual ? '<p class="mb-2"><strong>Review note:</strong> ' + esc(p.note) + ' <a href="' + esc(safeUrl(p.note_source)) +
+        '" target="_blank" rel="noopener noreferrer">Source</a>' + (p.automatic_status !== p.status ?
+        '<br><span class="is-size-7 has-text-grey">Automatic status from the archive: ' + p.automatic_status + " · " +
+        esc(STATUS_SHORT[p.automatic_status]) + "</span>" : "") + "</p>" : "") +
+      (p.manual && !p.assessment ? "" : p.assessment ? '<p class="mb-2">' + esc(p.assessment) + "</p>" : '<p class="has-text-grey mb-2">Assessment pending (next weekly update).</p>') +
       (p.status_basis ? '<p class="is-size-7 mb-2"><strong>Basis:</strong> ' + esc(p.status_basis) + "</p>" : "") +
+      (p.claims_corrected ? '<p class="is-size-7 mb-2"><strong>Check:</strong> ' + p.claims_corrected +
+        (p.claims_corrected === 1 ? " claim was" : " claims were") + " lowered or removed because the article does not support the stage first extracted.</p>" : "") +
+      (p.claims_waiting ? '<p class="is-size-7 mb-2"><strong>Waiting:</strong> ' + p.claims_waiting +
+        (p.claims_waiting === 1 ? " claim is" : " claims are") + " not checked yet and not counted.</p>" : "") +
       '<p class="is-size-7 mb-1"><strong>Evidence (' + p.evidence.length + '):</strong> first mentioned ' + esc(fmtDate(p.first_mentioned)) + "</p>" +
       '<ul class="sources is-size-7">' + evidence + "</ul></td></tr>";
   }

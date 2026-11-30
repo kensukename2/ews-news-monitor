@@ -1,0 +1,16 @@
+# AI products page: your own corrections, for facts the news archive does not
+# contain (e.g. a system that became operational before the archive started).
+# They win over the automatic status and are marked "Manually reviewed".
+#
+#   Product name exactly as shown on the page:
+#     status: 1                 # 1, 2, 3 or 4
+#     note: Why (shown on the page).
+#     source: https://...       # required: where this can be checked
+#
+# Apply without any API cost:
+#   python -m ews_news --topic ai products --no-api
+
+AIFS:
+  status: 1
+  note: Operational at ECMWF since 25 February 2025, before this news archive started.
+  source: https://www.ecmwf.int/en/about/media-centre/news/2025/ecmwfs-ai-forecasts-become-operational

@@ -42,6 +42,10 @@
       <h1 class="title is-3">AI Products and Services: Implementation Status</h1>
       <p class="subtitle is-6">AI products and services mentioned in the AI News archive, assessed for how far they are implemented at National Meteorological and Hydrological Services (NMHSs) and WMO centres (e.g. ECMWF, RSMCs, Regional Climate Centres, EUMETSAT).</p>
 
+      <div class="notification is-warning is-light is-size-7 py-3 px-4">
+        <strong>This is not a survey or an official assessment.</strong> It only reflects news collected here since October 2026, in English, Japanese and Spanish. A product may be further ahead than shown: use that began before then, or is not covered by this news, is missing unless it was added by manual review. Please check the linked articles before using a status.
+      </div>
+
       <p class="updated">Last assessed: <strong id="last-updated">…</strong> <span class="has-text-grey">(Europe/Zurich; updated weekly on Mondays) · based on <span id="articles-analysed">…</span> articles</span></p>
       <div id="status-banner"></div>
 
@@ -76,7 +80,7 @@
       <div id="loading" class="has-text-grey has-text-centered py-6">Loading products…</div>
 
       <div class="content is-size-7 has-text-grey mt-5">
-        <p><strong>How the status is determined.</strong> Every week, each new AI News article is analysed once by the Claude API, which lists the AI products or services it mentions, their developer, and which institutions use them at which stage (operational, testing, research, planned). Per product, the most advanced stage wins:
+        <p><strong>How the status is determined.</strong> Every week, each new AI News article is analysed once by the Claude API, which lists the AI products or services it mentions, their developer, and which institutions use them at which stage (operational, testing, research, planned). Every claim about an NMHS, WMO centre or other public institution is then checked three times against a summary of its article, and the lowest stage counts: the check can confirm or lower a stage, never raise it, and unchecked claims do not count. Company and university claims are not checked. Per product, the most advanced stage wins:
           <strong>1</strong> operational at an NMHS or WMO centre;
           <strong>2</strong> tested or pre-operational at an NMHS or WMO centre;
           <strong>4</strong> released (or used by companies, universities or others) but not yet tested at an NMHS or WMO centre;

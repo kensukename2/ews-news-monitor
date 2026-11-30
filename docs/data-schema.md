@@ -151,7 +151,9 @@ Each product:
 | `product_type` | string | `weather_model`, `nowcasting`, `subseasonal_climate`, `post_processing`, `observation_data`, `hydrology_flood`, `warning_impact`, `decision_support`, `llm_assistant`, `other`. |
 | `areas` | list | Areas of operation (as on AI News). |
 | `released` | bool | Launched, available, open-sourced or used operationally by anyone. |
-| `deployments` | list | `{"institution", "short_name", "type", "country", "stage", "eligible", "last_date"}`; `stage` is `operational`, `testing`, `planned` or `research` (most advanced stage found per institution); `eligible` = NMHS or WMO centre. |
+| `deployments` | list | `{"institution", "short_name", "type", "country", "stage", "eligible", "check_reason", "last_date"}`; `stage` is `operational`, `testing`, `planned` or `research` (most advanced stage per institution, after the check); `eligible` = NMHS or WMO centre; `check_reason` is null for types that are not checked (e.g. companies). |
+| `manual`, `automatic_status`, `note`, `note_source` | | Manual correction from `config/topics/ai/product_overrides.yaml`; if it changes the status, the automatic texts are left out. |
+| `claims_waiting`, `claims_corrected` | int | Claims not checked yet (not counted); claims lowered or removed by the check. |
 | `status`, `status_label` | int, string | 1 operational at an eligible institution; 2 testing at an eligible institution; 4 released / used by others but not tested at an eligible institution; 3 research. The most advanced stage wins. |
 | `status_basis` | string | Short reason, e.g. "Tested by ECMWF and KMSA since Oct 2026; no operational use yet". |
 | `assessment` | string | 2–3 sentence assessment written from the evidence (regenerated when new evidence arrives). |
@@ -165,7 +167,7 @@ Names that refer to the same product can be merged in
 ## AI countries page (`site/ai_news/countries/data/countries.json`)
 
 Built weekly with the products (`python -m ews_news --topic ai products`) by
-`ews_news/countries.py`, and rewritten from the database by every normal publish.
+`ews_news/countries.py` from the claims checked by `ews_news/claims.py`, and rewritten from the database by every normal publish.
 
 | Field | Meaning |
 |---|---|

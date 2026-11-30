@@ -7,7 +7,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from ews_news import db, products
+from ews_news import claims, db, products
 from ews_news.config import load_config
 from ews_news.pipeline import save_classification, store_item
 
@@ -60,13 +60,28 @@ def add_article(conn, config, url, mentions, lang="en"):
     return item_id
 
 
+def confirm_claims(conn, config, **changes):
+    """Pretend the check confirmed every unchecked claim (or returned `changes`), then re-merge."""
+    products.aggregate(conn, config)
+    done = claims.load(conn)
+    kinds = {"NMHS": "NMHS", "WMO_centre": "WMO_centre"}
+    for code, reports in claims.collect(conn, config).items():
+        for r in reports:
+            if claims.claim_id(r) not in done:
+                result = {"institution": r["institution"], "reason": "Confirmed", "stage": r["stage"],
+                          "institution_type": kinds.get(r["type"], "other_public"), **changes}
+                conn.execute("INSERT OR REPLACE INTO claim_checks VALUES (?,?,?,?)",
+                             (claims.claim_id(r), code, NOW, db.dumps(result)))
+    return products.aggregate(conn, config)
+
+
 def test_aggregate_merges_aliases_and_keeps_most_advanced_stage(ai_config):
     conn = db.connect(ai_config.path("database"))
     add_article(conn, ai_config, "https://a/1", [mention("PBC model", "research", "research", "MIT")])
     add_article(conn, ai_config, "https://a/2", [mention("Probabilistic Bias Correction framework", "testing")])
     add_article(conn, ai_config, "https://a/3", [mention("Mazu", "operational", inst="CMA")])
     add_article(conn, ai_config, "https://a/4", [mention("MAZU", "testing", inst="CMA")], lang="ja")
-    assert products.aggregate(conn, ai_config) == 2
+    assert confirm_claims(conn, ai_config) == 2
     out = products.write_json(conn, ai_config)
     by_name = {p["name"]: p for p in out["products"]}
     pbc = by_name["Probabilistic Bias Correction (PBC)"]           # from product_aliases.yaml
@@ -126,7 +141,7 @@ def test_placeholder_institutions_dropped_and_db_merges(ai_config):
             for d in p["deployments"])
     conn.execute("INSERT INTO product_merges (variant_key, canonical, decided_at) VALUES (?,?,?)",
                  (products._key("MIT subseasonal tool (unnamed)"), "Tool X", NOW))
-    assert products.aggregate(conn, ai_config) == 1
+    assert confirm_claims(conn, ai_config) == 1
     p = products.write_json(conn, ai_config)["products"][0]
     assert p["name"] == "Tool X" and p["n_articles"] == 2 and p["status"] == 2
 
@@ -184,3 +199,97 @@ def test_merge_to_unnamed_canonical_uses_same_key(ai_config):
     conn.execute("INSERT INTO product_merges (variant_key, canonical, decided_at) VALUES (?,?,?)",
                  (products._key("Typhoon AI by WNI (unnamed)"), canon, NOW))
     assert products.aggregate(conn, ai_config) == 1
+
+
+def only_product(conn, config):
+    return products.write_json(conn, config)["products"][0]
+
+
+def test_unchecked_claims_do_not_count(ai_config):
+    conn = db.connect(ai_config.path("database"))
+    add_article(conn, ai_config, "https://g/1", [mention("Tool", "operational")])
+    products.aggregate(conn, ai_config)
+    p = only_product(conn, ai_config)
+    assert (p["status"], p["deployments"], p["claims_waiting"]) == (3, [], 1)
+    confirm_claims(conn, ai_config)
+    p = only_product(conn, ai_config)
+    assert (p["status"], p["claims_waiting"], p["claims_corrected"]) == (1, 0, 0)
+
+
+@pytest.mark.parametrize("changes,status,stages", [
+    ({"stage": "planned"}, 3, ["planned"]),                       # "expected to enter service"
+    ({"stage": "unsupported"}, 3, []),                            # the article does not say this
+    ({"institution_type": "other_public"}, 4, ["operational"]),   # used, but not by an NMHS
+    ({"institution_type": "not_public"}, 4, ["operational"]),
+    ({"institution_type": "WMO_centre"}, 1, ["operational"]),
+])
+def test_products_use_the_checked_result(ai_config, changes, status, stages):
+    conn = db.connect(ai_config.path("database"))
+    add_article(conn, ai_config, "https://h/1", [mention("Tool", "operational")])
+    confirm_claims(conn, ai_config, **changes)
+    p = only_product(conn, ai_config)
+    assert (p["status"], [d["stage"] for d in p["deployments"]]) == (status, stages)
+
+
+def test_company_claims_need_no_check(ai_config):
+    conn = db.connect(ai_config.path("database"))
+    add_article(conn, ai_config, "https://i/1", [mention("Tool", "operational", "private_sector", "Co")])
+    products.aggregate(conn, ai_config)
+    assert claims.collect(conn, ai_config) == {}
+    assert only_product(conn, ai_config)["status"] == 4
+
+
+def test_corrected_stage_gets_a_new_assessment(ai_config):
+    conn = db.connect(ai_config.path("database"))
+    add_article(conn, ai_config, "https://j/1", [mention("Tool", "operational")])
+    confirm_claims(conn, ai_config)
+
+    def set_text():
+        for key, text in conn.execute("SELECT key, data_json FROM products").fetchall():
+            conn.execute("UPDATE products SET data_json = ? WHERE key = ?",
+                         (db.dumps({**db.loads(text), "assessment": "Operational."}), key))
+    set_text()
+    products.aggregate(conn, ai_config)
+    assert only_product(conn, ai_config)["assessment"] == "Operational."      # unchanged: kept
+    conn.execute("DELETE FROM claim_checks")
+    confirm_claims(conn, ai_config, stage="planned")
+    assert only_product(conn, ai_config).get("assessment") is None                # outdated: rewritten
+
+
+def test_institution_by_name_or_acronym_is_one_entry(ai_config):
+    conn = db.connect(ai_config.path("database"))
+    for i, full in enumerate(("National Hurricane Center", "US National Hurricane Center")):
+        m = mention("Tool", "operational")
+        m["deployments"][0].update(institution=full, short_name="NHC", country="US")
+        add_article(conn, ai_config, f"https://k/{i}", [m])
+    confirm_claims(conn, ai_config)
+    assert len(only_product(conn, ai_config)["deployments"]) == 1
+
+
+def test_product_overrides_need_a_source_and_hide_contradicting_text(ai_config, tmp_path, monkeypatch):
+    conn = db.connect(ai_config.path("database"))
+    add_article(conn, ai_config, "https://l/1", [mention("AIFS", "planned", "WMO_centre", "ECMWF", maturity="released"),
+                                                 mention("Other", "planned", maturity="released")])
+    confirm_claims(conn, ai_config)
+    for key, text in conn.execute("SELECT key, data_json FROM products").fetchall():
+        conn.execute("UPDATE products SET data_json = ? WHERE key = ?",
+                     (db.dumps({**db.loads(text), "assessment": "Not used yet."}), key))
+    folder = tmp_path / "config" / "topics" / "ai"
+    folder.mkdir(parents=True)
+    (folder / "product_overrides.yaml").write_text(
+        "aifs: {status: 1, note: Since 2025, source: 'https://www.ecmwf.int/'}\nOther: {status: 1, note: no source}\n")
+    monkeypatch.setattr(products, "ROOT", tmp_path)
+    out = products.write_json(conn, ai_config)
+    got = {p["name"]: p for p in out["products"]}
+    a, other = got["AIFS"], got["Other"]
+    assert (a["status"], a["automatic_status"], a["manual"], a["assessment"]) == (1, 4, True, None)
+    assert a["note_source"] == "https://www.ecmwf.int/"
+    assert (other["status"], other["manual"], other["assessment"]) == (4, False, "Not used yet.")
+    assert out["counts"] == {1: 1, 2: 0, 3: 0, 4: 1}
+
+
+def test_product_is_not_listed_as_its_own_institution(ai_config):
+    conn = db.connect(ai_config.path("database"))
+    add_article(conn, ai_config, "https://m/1", [mention("MAZU", "operational", "other", "MAZU")])
+    products.aggregate(conn, ai_config)
+    assert only_product(conn, ai_config)["deployments"] == []
