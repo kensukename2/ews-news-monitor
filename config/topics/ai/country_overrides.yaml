@@ -45,3 +45,22 @@
   sources:
     - https://www.cma.gov.cn/ztbd/2026zt/20260714/2026071403/202607/t20260717_7932060.html
     - https://www.cma.gov.cn/ztbd/2026zt/20260120/2026012004/202601/t20260123_7562456.html
+
+"MN":
+  status: 2
+  note: >-
+    In June 2026, the head of weather forecasting at Mongolia's National Agency for
+    Meteorology and Environmental Monitoring said it had started testing the MAZU
+    AI agent for urban multi-hazard early warning.
+  sources:
+    - https://www.chinadaily.com.cn/a/202606/23/WS6a39e975a310986e2b461629_3.html
+
+"JP":
+  status: 1
+  note: >-
+    The Japan Meteorological Agency says it has used machine learning in weather
+    prediction, such as numerical forecast guidance, since the 1970s. For newer
+    methods such as deep learning and AI weather models, it describes research
+    and development.
+  sources:
+    - https://www.jma.go.jp/jma/kishou/know/ai/ai.html
