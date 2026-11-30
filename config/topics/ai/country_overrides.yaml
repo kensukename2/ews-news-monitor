@@ -54,3 +54,60 @@
     AI agent for urban multi-hazard early warning.
   sources:
     - https://www.chinadaily.com.cn/a/202606/23/WS6a39e975a310986e2b461629_3.html
+
+"DE":
+  status: 1
+  note: >-
+    A paper by Deutscher Wetterdienst (DWD) and co-authors says its global AI
+    weather model AICON, a graph neural network, has been in full operational
+    use at DWD since 2 March 2026.
+  sources:
+    - https://arxiv.org/abs/2608.24651
+
+"CA":
+  status: 1
+  note: >-
+    Environment and Climate Change Canada announced in May 2026 that its hybrid
+    forecasting system is operational. It guides a physics-based model with the
+    AI model GEML, which builds on Google DeepMind's GraphCast.
+  sources:
+    - https://www.canada.ca/en/environment-climate-change/news/2026/05/environment-and-climate-change-canada-launches-ai-weather-model-to-strengthen-forecasting-for-severe-weather.html
+
+"KR":
+  status: 1
+  note: >-
+    NowAlpha, the Korea Meteorological Administration's rainfall nowcasting
+    system, uses a diffusion model and is described on a WMO page as
+    operational. The Korea Herald reports that it was officially adopted.
+  sources:
+    - https://community.wmo.int/media/news/wmo-ai-webinars
+    - https://www.koreaherald.com/article/10585849
+
+"FR":
+  status: 1
+  note: >-
+    Météo-France says Espresso, a deep-learning tool that estimates rainfall
+    from satellite images for its overseas territories, is operational. It is
+    not a forecast model; Météo-France describes its fine-scale AI forecast
+    model as a demonstrator.
+  sources:
+    - https://meteofrance.com/actualites/intelligence-artificielle-et-meteo-ou-en-est-on
+
+"GB":
+  status: 2
+  note: >-
+    The Met Office describes its AI weather model FastNet, developed with The
+    Alan Turing Institute, as experimental and says the work has reached
+    pre-operational evaluation. It is also assessing Google's WeatherNext 3.
+  sources:
+    - https://www.metoffice.gov.uk/research/approach/collaboration/artificial-intelligence-for-numerical-weather-prediction
+    - https://www.metoffice.gov.uk/blog/2026/exploring-future-forecasting-how-the-met-office-is-supporting-ai-innovation
+
+"AU":
+  status: 3
+  note: >-
+    A research paper tested the Bureau of Meteorology's existing
+    post-processing system on ECMWF's AI model AIFS. Evidence for Australia is
+    limited.
+  sources:
+    - https://arxiv.org/abs/2504.12672
