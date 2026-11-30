@@ -136,7 +136,7 @@ News archive, and rewritten from the database by every normal publish.
 | `generated_at` | string | When the file was written (UTC). |
 | `last_assessed_at`, `last_assessed_local` | string | Last time new articles were analysed (UTC / Zurich). |
 | `articles_analysed` | int | Number of AI News articles analysed so far. |
-| `status_labels` | object | `{"1": "Fully operational at NMHS / WMO centre", "2": "Testing / pre-operational", "3": "Research phase with real-world potential", "4": "Released, not yet tested or implemented at NMHS"}` |
+| `status_labels` | object | `{"1": "Fully operational at NMHS / WMO centre", "2": "Testing / pre-operational", "3": "Research phase with real-world potential", "4": "Released, no confirmed NMHS / WMO centre use found"}` |
 | `counts` | object | Number of products per status. |
 | `products` | list | One entry per product (below), sorted by status (1, 2, 4, 3) then number of articles. |
 
@@ -154,7 +154,7 @@ Each product:
 | `deployments` | list | `{"institution", "short_name", "type", "country", "stage", "eligible", "check_reason", "last_date"}`; `stage` is `operational`, `testing`, `planned` or `research` (most advanced stage per institution, after the check); `eligible` = NMHS or WMO centre; `check_reason` is null for types that are not checked (e.g. companies). |
 | `manual`, `automatic_status`, `note`, `note_source` | | Manual correction from `config/topics/ai/product_overrides.yaml`; if it changes the status, the automatic texts are left out. |
 | `claims_waiting`, `claims_corrected` | int | Claims not checked yet (not counted); claims lowered or removed by the check. |
-| `status`, `status_label` | int, string | 1 operational at an eligible institution; 2 testing at an eligible institution; 4 released / used by others but not tested at an eligible institution; 3 research. The most advanced stage wins. |
+| `status`, `status_label` | int, string | 1 operational at an eligible institution; 2 testing at an eligible institution; 4 released / used by others, no confirmed use or test found at an eligible institution; 3 research. The most advanced stage wins. |
 | `status_basis` | string | Short reason, e.g. "Tested by ECMWF and KMSA since Oct 2026; no operational use yet". |
 | `assessment` | string | 2–3 sentence assessment written from the evidence (regenerated when new evidence arrives). |
 | `first_mentioned`, `last_mentioned`, `n_articles` | | Dates (`YYYY-MM-DD`) and number of evidence articles. |

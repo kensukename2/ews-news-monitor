@@ -16,7 +16,8 @@ Collects news every day and publishes two pages on **https://knaito.xyz**:
   weekly (Mondays), lists the AI products and services mentioned in the AI
   News archive with their implementation status: 1 operational at an NMHS or
   WMO centre, 2 testing / pre-operational, 3 research with real-world
-  potential, 4 released but not yet tested or implemented at an NMHS.
+  potential, 4 released, no confirmed NMHS or
+  WMO centre use found.
 
 Sources are in English, Japanese and Spanish (more languages can be added
 through configuration). Articles are classified and summarised with the

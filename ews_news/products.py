@@ -27,7 +27,7 @@ Status (most advanced stage wins; "eligible" = NMHS or WMO centre such as
 ECMWF, an RSMC, a Regional Climate Centre or EUMETSAT):
   1 operational   used in routine operations at an eligible institution
   2 testing       tested / pre-operational at an eligible institution
-  4 released      released or used by others, not yet tested at an eligible institution
+  4 released      released or used by others, no confirmed use or test found at an eligible institution
   3 research      research / prototype with real-world potential
 Run weekly:  python -m ews_news --topic ai products
 """
@@ -56,7 +56,7 @@ STATUS_LABELS = {
     1: "Fully operational at NMHS / WMO centre",
     2: "Testing / pre-operational",
     3: "Research phase with real-world potential",
-    4: "Released, not yet tested or implemented at NMHS",
+    4: "Released, no confirmed NMHS / WMO centre use found",
 }
 INSTITUTION_TYPES = ["NMHS", "WMO_centre", "WMO", "national_ews_agency", "other_national_agency",
                      "international", "research", "private_sector", "NGO", "other"]

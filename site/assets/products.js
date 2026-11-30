@@ -3,7 +3,7 @@
   "use strict";
 
   const STATUS_CLASS = { 1: "is-success", 2: "is-info", 3: "is-light", 4: "is-warning" };
-  const STATUS_SHORT = { 1: "Operational", 2: "Testing / pre-operational", 3: "Research", 4: "Released, not at NMHS" };
+  const STATUS_SHORT = { 1: "Operational", 2: "Testing / pre-operational", 3: "Research", 4: "Released, no confirmed use" };
   const STATUS_ORDER = [1, 2, 4, 3];
   const STAGE_LABEL = { operational: "operational", testing: "testing", research: "research", planned: "planned" };
   const AREAS = {
