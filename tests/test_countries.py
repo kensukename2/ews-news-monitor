@@ -147,12 +147,14 @@ def test_overrides_win_and_are_marked(ai_config, tmp_path, monkeypatch):  # noqa
     folder.mkdir(parents=True)
     # NO is unquoted on purpose: YAML reads it as "false".
     (folder / "country_overrides.yaml").write_text(
-        "KR: {status: 3, note: Checked with KMA}\nNO: {status: 2}\nXX: {status: 1}\nJP: {status: 9}\n")
+        "KR: {status: 3, note: Checked with KMA, sources: ['https://kma.example/', 'javascript:x']}\nNO: {status: 2}\nXX: {status: 1}\nJP: {status: 9}\n")
     monkeypatch.setattr(countries, "ROOT", tmp_path)
     overrides = countries.load_overrides(ai_config)
     assert set(overrides) == {"KR", "NO"}                                   # invalid entries ignored
     got = {c["code"]: c for c in countries.build(conn, ai_config, overrides)["countries"]}
     assert (got["KR"]["status"], got["KR"]["automatic_status"], got["KR"]["manual"]) == (3, 1, True)
+    assert got["KR"]["note_sources"] == ["https://kma.example/"]        # only web links
+    assert got["KR"]["summary"] == ""                                   # would contradict status 3
     assert got["KR"]["note"] == "Checked with KMA" and got["NO"]["status"] == 2
 
     hidden = countries.build(conn, ai_config, {"KR": {"status": None, "note": "Unclear"}})

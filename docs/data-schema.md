@@ -180,8 +180,8 @@ Built weekly with the products (`python -m ews_news --topic ai products`) by
 
 Each classified country: `code`, `name`, `wmo_region`, `n_articles_mentioning`,
 `status`, `status_label`, `automatic_status` (before any override), `manual`
-and `note` (from `config/topics/ai/country_overrides.yaml`), `summary`
-(written by code), `operational_products`, `n_supporting_articles`,
+`note` and `note_sources` (from `config/topics/ai/country_overrides.yaml`),
+`summary` (written by code; empty if a correction changes the status), `operational_products`, `n_supporting_articles`,
 `single_report` (the status rests on one article), `claims_waiting` (not
 checked yet, so not counted), `last_evidence` and `reports`. Each report has
 `institution`, `institution_type` (`NMHS` or `other_public`), `product`,

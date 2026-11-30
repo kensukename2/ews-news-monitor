@@ -62,12 +62,16 @@
       esc(c.name) + '">▸</button></td>' +
       "<td><strong>" + esc(c.name) + '</strong><br><span class="is-size-7 has-text-grey">RA ' + esc(c.wmo_region) + "</span></td>" +
       '<td><span class="tag ' + STATUS_CLASS[c.status] + '">' + c.status + " · " + esc(c.status_label) + "</span>" + flags + "</td>" +
-      '<td class="is-size-7">' + esc(c.summary) + (c.note ? "<br><strong>Review note:</strong> " + esc(c.note) : "") + "</td>" +
+      '<td class="is-size-7">' + esc(c.summary) + (c.note ? (c.summary ? "<br>" : "") +
+        "<strong>Review note:</strong> " + esc(c.note) : "") + (c.note_sources.length ? " Sources: " +
+        c.note_sources.map((u, i) => '<a href="' + esc(safeUrl(u)) + '" target="_blank" rel="noopener noreferrer">' +
+          (i + 1) + "</a>").join(", ") : "") + "</td>" +
       '<td class="is-size-7">' + (c.manual ? "Set manually" : plural(c.n_supporting_articles, "article")) +
       "<br>" + esc(fmtDate(c.last_evidence)) + "</td></tr>" +
       '<tr class="detail-row" data-code="' + esc(c.code) + '" hidden><td></td><td colspan="4">' +
       (c.manual && c.automatic_status !== c.status ? '<p class="is-size-7 mb-2">Automatic status before review: ' +
         esc(c.automatic_status ? c.automatic_status + " · " + state.data.status_labels[c.automatic_status] : "none") + "</p>" : "") +
+      (c.manual && reports ? '<p class="is-size-7 mb-1"><strong>Reports in the news archive</strong> (not the basis of the reviewed status):</p>' : "") +
       (reports ? '<ul class="sources is-size-7">' + reports + "</ul>" : '<p class="has-text-grey is-size-7">No checked reports.</p>') +
       "</td></tr>";
   }

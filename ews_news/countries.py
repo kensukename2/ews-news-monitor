@@ -64,7 +64,10 @@ def load_overrides(config) -> dict:
         if code not in config.countries or status not in (1, 2, 3, None):
             log.warning("country_overrides.yaml: ignoring invalid entry %s: %s", code, o)
             continue
-        out[code] = {"status": status, "note": (o or {}).get("note") or ""}
+        sources = (o or {}).get("sources") or []
+        sources = [sources] if isinstance(sources, str) else sources
+        out[code] = {"status": status, "note": (o or {}).get("note") or "",
+                     "sources": [u for u in sources if str(u).startswith("http")]}
     return out
 
 
@@ -128,7 +131,9 @@ def build(conn, config, overrides: dict = None) -> dict:
         classified.append({
             **base, "status": status, "status_label": STATUS_LABELS[status],
             "manual": bool(override), "note": override["note"] if override else None,
-            "automatic_status": auto, "summary": summarise(reports),
+            "note_sources": override.get("sources", []) if override else [],
+            # If a correction changes the status, the automatic summary would contradict it.
+            "automatic_status": auto, "summary": summarise(reports) if status == auto else "",
             "operational_products": sorted({r["product"] for r in reports
                                             if r["stage"] == "operational"
                                             and r["institution_type"] == "NMHS"}),

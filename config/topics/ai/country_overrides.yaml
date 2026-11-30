@@ -1,9 +1,25 @@
 # AI countries page: your own corrections. They win over the automatic status
-# and are marked "Manually reviewed" on the page, with your note.
+# and are marked "Manually reviewed" on the page, with your note and sources.
 #
 #   "PH":                       # two-letter country code, always in quotes
 #     status: 2                 # 1, 2, 3, or none (= show as not classified)
 #     note: Why the automatic status was corrected (shown on the page).
+#     sources:                  # links shown on the page (recommended)
+#       - https://...
 #
 # Apply without any API cost:
 #   python -m ews_news --topic ai products --no-api
+
+"CN":
+  status: 1
+  note: >-
+    CMA announced that its AI models Fenglei (nowcasting) and Fengqing (global
+    forecasting) would be in official operation from 10 September 2024, and
+    reported in December 2025 that Fengqing had been rolled out nationwide.
+    CMA also includes its AI models in MAZU.
+  sources:
+    - https://www.cma.gov.cn/en/forecast/news/202409/t20240904_6535920.html
+    - https://www.cma.gov.cn/en/research/news/202512/t20251222_7506498.html
+    - https://www.cma.gov.cn/ztbd/2026zt/20260714/2026071404/202607/t20260718_7933518.html
+    - https://www.cma.gov.cn/ztbd/2025zt/20250724/2025072408/202507/t20250726_7236563.html
+    - https://www.cma.gov.cn/2011xwzx/2011xmtjj/202607/t20260716_7928981.html
