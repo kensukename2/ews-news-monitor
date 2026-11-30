@@ -23,3 +23,25 @@
     - https://www.cma.gov.cn/ztbd/2026zt/20260714/2026071404/202607/t20260718_7933518.html
     - https://www.cma.gov.cn/ztbd/2025zt/20250724/2025072408/202507/t20250726_7236563.html
     - https://www.cma.gov.cn/2011xwzx/2011xmtjj/202607/t20260716_7928981.html
+
+"PK":
+  status: 1
+  note: >-
+    The customised MAZU system was deployed locally in October 2025 and is part of
+    the Pakistan Meteorological Department's operational platform, according to
+    CMA and Chinese media. One of the department's experts says it lets them use
+    AI and more models in forecasting.
+  sources:
+    - https://www.cma.gov.cn/ztbd/2026zt/20260120/2026012004/202601/t20260123_7562456.html
+    - https://www.cma.gov.cn/ztbd/2026zt/20260714/2026071404/202607/t20260718_7933518.html
+    - https://www.cma.gov.cn/2011xwzx/2011xmtjj/202607/t20260716_7928981.html
+
+"DJ":
+  status: 2
+  note: >-
+    Classified as being tested by manual review. CMA reports that the first
+    version of the MAZU AI agent was put into use in December 2025, and that
+    version 2.0, delivered in July 2026, is due to be deployed by the end of 2026.
+  sources:
+    - https://www.cma.gov.cn/ztbd/2026zt/20260714/2026071403/202607/t20260717_7932060.html
+    - https://www.cma.gov.cn/ztbd/2026zt/20260120/2026012004/202601/t20260123_7562456.html

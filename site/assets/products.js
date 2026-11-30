@@ -78,13 +78,15 @@
       '<br><span class="is-size-7">' + esc(p.developer || "—") + ' <span class="has-text-grey">(' + esc(DEV_TYPES[p.developer_type] || p.developer_type) + ")</span></span></td>" +
       '<td><span class="tag ' + STATUS_CLASS[p.status] + '" title="' + esc(p.status_label) + '">' + p.status + " · " + esc(STATUS_SHORT[p.status]) + "</span>" +
       (p.manual ? '<br><span class="tag is-link is-light mt-1">Manually reviewed</span>' : "") + "</td>" +
-      '<td class="is-size-7">' + deps + "</td>" +
+      '<td class="is-size-7">' + (p.manual && p.automatic_status !== p.status ?
+        '<span class="has-text-grey">Status set by review; see the note. From the news archive only:</span><br>' : "") + deps + "</td>" +
       '<td class="is-size-7">' + esc(TYPES[p.product_type] || p.product_type) + "<br>" +
       esc(p.areas.map((a) => (AREAS[a] || a).split(" &")[0]).join(", ")) + "</td>" +
       '<td class="is-size-7">' + p.n_articles + "<br>" + esc(fmtDate(p.last_mentioned)) + "</td></tr>" +
       '<tr class="detail-row" data-i="' + i + '" hidden><td></td><td colspan="5">' +
-      (p.manual ? '<p class="mb-2"><strong>Review note:</strong> ' + esc(p.note) + ' <a href="' + esc(safeUrl(p.note_source)) +
-        '" target="_blank" rel="noopener noreferrer">Source</a>' + (p.automatic_status !== p.status ?
+      (p.manual ? '<p class="mb-2"><strong>Review note:</strong> ' + esc(p.note) + " Sources: " +
+        p.note_sources.map((u, n) => '<a href="' + esc(safeUrl(u)) + '" target="_blank" rel="noopener noreferrer">' +
+          (n + 1) + "</a>").join(", ") + (p.automatic_status !== p.status ?
         '<br><span class="is-size-7 has-text-grey">Automatic status from the archive: ' + p.automatic_status + " · " +
         esc(STATUS_SHORT[p.automatic_status]) + "</span>" : "") + "</p>" : "") +
       (p.manual && !p.assessment ? "" : p.assessment ? '<p class="mb-2">' + esc(p.assessment) + "</p>" : '<p class="has-text-grey mb-2">Assessment pending (next weekly update).</p>') +

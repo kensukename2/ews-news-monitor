@@ -5,7 +5,8 @@
 #   Product name exactly as shown on the page:
 #     status: 1                 # 1, 2, 3 or 4
 #     note: Why (shown on the page).
-#     source: https://...       # required: where this can be checked
+#     sources:                  # required: where this can be checked
+#       - https://...
 #
 # Apply without any API cost:
 #   python -m ews_news --topic ai products --no-api
@@ -13,4 +14,16 @@
 AIFS:
   status: 1
   note: Operational at ECMWF since 25 February 2025, before this news archive started.
-  source: https://www.ecmwf.int/en/about/media-centre/news/2025/ecmwfs-ai-forecasts-become-operational
+  sources:
+    - https://www.ecmwf.int/en/about/media-centre/news/2025/ecmwfs-ai-forecasts-become-operational
+
+MAZU:
+  status: 1
+  note: >-
+    In operational use at the Pakistan Meteorological Department, where the
+    customised system is part of the operational platform, according to CMA
+    and Chinese media.
+  sources:
+    - https://www.cma.gov.cn/ztbd/2026zt/20260120/2026012004/202601/t20260123_7562456.html
+    - https://www.cma.gov.cn/ztbd/2026zt/20260714/2026071404/202607/t20260718_7933518.html
+    - https://www.cma.gov.cn/2011xwzx/2011xmtjj/202607/t20260716_7928981.html

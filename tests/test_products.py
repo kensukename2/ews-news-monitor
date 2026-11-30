@@ -277,13 +277,13 @@ def test_product_overrides_need_a_source_and_hide_contradicting_text(ai_config, 
     folder = tmp_path / "config" / "topics" / "ai"
     folder.mkdir(parents=True)
     (folder / "product_overrides.yaml").write_text(
-        "aifs: {status: 1, note: Since 2025, source: 'https://www.ecmwf.int/'}\nOther: {status: 1, note: no source}\n")
+        "aifs: {status: 1, note: Since 2025, sources: ['https://www.ecmwf.int/', 'javascript:x']}\nOther: {status: 1, note: no web link, sources: ['javascript:x']}\n")
     monkeypatch.setattr(products, "ROOT", tmp_path)
     out = products.write_json(conn, ai_config)
     got = {p["name"]: p for p in out["products"]}
     a, other = got["AIFS"], got["Other"]
     assert (a["status"], a["automatic_status"], a["manual"], a["assessment"]) == (1, 4, True, None)
-    assert a["note_source"] == "https://www.ecmwf.int/"
+    assert a["note_sources"] == ["https://www.ecmwf.int/"]
     assert (other["status"], other["manual"], other["assessment"]) == (4, False, "Not used yet.")
     assert out["counts"] == {1: 1, 2: 0, 3: 0, 4: 1}
 

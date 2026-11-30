@@ -586,16 +586,19 @@ def assess(conn, config, budget, client) -> dict:
 # ------------------------------------------------------------------ 4. output
 
 def load_overrides(config) -> dict:
-    """config/topics/ai/product_overrides.yaml: {product key: {status, note, source}}."""
+    """config/topics/ai/product_overrides.yaml: {product key: {status, note, sources}}."""
     path = ROOT / "config" / "topics" / config.topic / "product_overrides.yaml"
     data = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
     out = {}
     for name, o in data.items():
         o = o or {}
-        if o.get("status") not in STATUS_LABELS or not str(o.get("source") or "").startswith("http"):
+        sources = o.get("sources") or []
+        sources = [u for u in ([sources] if isinstance(sources, str) else sources)
+                   if str(u).startswith("http")]
+        if o.get("status") not in STATUS_LABELS or not sources:
             log.warning("product_overrides.yaml: ignoring %s (needs status 1-4 and a source link)", name)
             continue
-        out[_key(str(name))] = {"status": o["status"], "note": o.get("note") or "", "source": o["source"]}
+        out[_key(str(name))] = {"status": o["status"], "note": o.get("note") or "", "sources": sources}
     return out
 
 
@@ -615,7 +618,7 @@ def write_json(conn, config) -> dict:
             if o["status"] != p["status"]:      # the automatic text would contradict it
                 p["assessment"] = p["status_basis"] = None
             p.update(status=o["status"], status_label=STATUS_LABELS[o["status"]],
-                     note=o["note"], note_source=o["source"])
+                     note=o["note"], note_sources=o["sources"])
         p.pop("evidence_hash", None)
         p.pop("reports", None)
         for x in p["evidence"]:
