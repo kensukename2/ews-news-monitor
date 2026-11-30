@@ -207,6 +207,12 @@ TXT record (domain verification). The `alerts` record points to the server.
 
 ## Data and privacy
 
+Page visits are counted by [GoatCounter](https://www.goatcounter.com) (site
+code `knaitoxyz`, no cookies), loaded by `site/site.js` only on knaito.xyz. The
+home page shows the total, which can be up to four hours old. This needs the
+GoatCounter setting "Allow adding visitor counts on your website". One person
+who opens three pages counts as three visits.
+
 Only metadata (title, source, date, URL), a short snippet/description and
 generated summaries are stored. Secrets are read from `.env` (on your computer and on the
 server, readable only by the `ewsnews` user); `.env` is never committed.
