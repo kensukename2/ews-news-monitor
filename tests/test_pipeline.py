@@ -197,3 +197,63 @@ def test_vague_location_has_no_key():
     assert ews.event_key(sample_classification(event_name=None, event_location=None), names) is None
     assert ews.event_key(sample_classification(event_name=None, countries=["JP"],
                                                    event_location="Japan"), names) is None
+
+
+def _collect_with_fakes(tmp_config, monkeypatch, gdelt_results, retry=True):
+    """Run collect_all with two GDELT searches and two feeds; returns (stats, calls, conn)."""
+    from types import SimpleNamespace as NS
+    from ews_news import pipeline
+
+    calls = []
+
+    def fake_gdelt(source, ctx):
+        calls.append(source["id"])
+        result = gdelt_results[source["id"]].pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    def fake_rss(source, ctx):
+        calls.append(source["id"])
+        if source["id"] == "bad_feed":
+            raise ValueError("feed broken")
+        return []
+
+    monkeypatch.setitem(pipeline.COLLECTORS, "gdelt", fake_gdelt)
+    monkeypatch.setitem(pipeline.COLLECTORS, "rss", fake_rss)
+    tmp_config.settings["collect"]["gdelt_retry_failed"] = retry
+    tmp_config.sources = [
+        {"id": i, "type": t, "language": "en", "enabled": True, "prefilter": "strict"}
+        for i, t in (("gdelt_a", "gdelt"), ("bad_feed", "rss"), ("gdelt_b", "gdelt"), ("last_feed", "rss"))]
+    conn = db.connect(tmp_config.path("database"))
+    run_id = conn.execute("INSERT INTO runs (started_at, status) VALUES (?, 'running')", (NOW,)).lastrowid
+    stats = pipeline.collect_all(NS(config=tmp_config, conn=conn, run_id=run_id))
+    return {s["source_id"]: s for s in stats}, calls, conn
+
+
+def test_failed_gdelt_search_is_retried_once_at_the_end(tmp_config, monkeypatch):
+    found = _raw("https://a.example/retry", "Hurricane warning issued for Jamaica", "en")
+    stats, calls, conn = _collect_with_fakes(tmp_config, monkeypatch, {
+        "gdelt_a": [RuntimeError("429"), [found]],
+        "gdelt_b": [RuntimeError("429"), RuntimeError("still 429")]})
+    # Only the failed GDELT searches are retried, once, after all other sources.
+    assert calls == ["gdelt_a", "bad_feed", "gdelt_b", "last_feed", "gdelt_a", "gdelt_b"]
+    assert stats["gdelt_a"]["error"] is None and stats["gdelt_a"]["kept"] == 1
+    assert "429" in stats["gdelt_a"]["first_error"]
+    assert "still 429" in stats["gdelt_b"]["error"] and "first_error" in stats["gdelt_b"]
+    assert stats["bad_feed"]["error"] and "first_error" not in stats["bad_feed"]
+    # The database keeps one row per source, with the final result.
+    rows = dict(conn.execute("SELECT source_id, error FROM source_stats").fetchall())
+    assert len(rows) == 4 and rows["gdelt_a"] is None and "still 429" in rows["gdelt_b"]
+
+
+def test_gdelt_retry_only_when_needed_and_enabled(tmp_config, monkeypatch):
+    stats, calls, _ = _collect_with_fakes(tmp_config, monkeypatch, {"gdelt_a": [[]], "gdelt_b": [[]]})
+    assert calls.count("gdelt_a") == calls.count("gdelt_b") == 1
+    assert "first_error" not in stats["gdelt_a"]
+
+
+def test_gdelt_retry_can_be_switched_off(tmp_config, monkeypatch):
+    stats, calls, _ = _collect_with_fakes(tmp_config, monkeypatch, {
+        "gdelt_a": [RuntimeError("429")], "gdelt_b": [[]]}, retry=False)
+    assert calls.count("gdelt_a") == 1 and stats["gdelt_a"]["error"]

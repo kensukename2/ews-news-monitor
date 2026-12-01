@@ -86,38 +86,50 @@ def store_item(conn, config, source: dict, raw: dict, cutoff: str, baseline: boo
     return status
 
 
-def collect_all(ctx, only=None) -> list:
+def collect_source(ctx, source: dict, cutoff: str) -> dict:
+    """Collect one source and store its new items. Errors are recorded, not raised."""
     config, conn = ctx.config, ctx.conn
+    st = {"source_id": source["id"], "language": source["language"],
+          "fetched": 0, "new_items": 0, "kept": 0, "error": None}
+    try:
+        baseline = source["type"] == "html_links" and not conn.execute(
+            "SELECT 1 FROM items WHERE source_id = ? LIMIT 1", (source["id"],)).fetchone()
+        raws = COLLECTORS[source["type"]](source, ctx)
+        st["fetched"] = len(raws)
+        for raw in raws:
+            status = store_item(conn, config, source, raw, cutoff, baseline)
+            if status:
+                st["new_items"] += 1
+                st["kept"] += status in ("pending", "duplicate")
+        conn.commit()
+    except Exception as e:  # one broken source must not stop the run
+        st["error"] = f"{type(e).__name__}: {e}"[:300]
+        log.warning("source %s failed: %s", source["id"], st["error"])
+    log.info("%-16s %s fetched=%d new=%d kept=%d", source["id"], source["language"],
+             st["fetched"], st["new_items"], st["kept"])
+    conn.execute(
+        "INSERT OR REPLACE INTO source_stats (run_id, source_id, language, fetched, new_items, kept, error)"
+        " VALUES (?,?,?,?,?,?,?)", (ctx.run_id, st["source_id"], st["language"], st["fetched"],
+                                    st["new_items"], st["kept"], st["error"]))
+    return st
+
+
+def collect_all(ctx, only=None) -> list:
+    collect_cfg = ctx.config.settings["collect"]
     cutoff = (datetime.now(timezone.utc)
-              - timedelta(days=config.settings["collect"]["lookback_days"])).strftime("%Y-%m-%dT%H:%M:%SZ")
-    stats = []
-    for source in config.sources:
-        if not source["enabled"] or (only and source["id"] not in only):
-            continue
-        st = {"source_id": source["id"], "language": source["language"],
-              "fetched": 0, "new_items": 0, "kept": 0, "error": None}
-        try:
-            baseline = source["type"] == "html_links" and not conn.execute(
-                "SELECT 1 FROM items WHERE source_id = ? LIMIT 1", (source["id"],)).fetchone()
-            raws = COLLECTORS[source["type"]](source, ctx)
-            st["fetched"] = len(raws)
-            for raw in raws:
-                status = store_item(conn, config, source, raw, cutoff, baseline)
-                if status:
-                    st["new_items"] += 1
-                    st["kept"] += status in ("pending", "duplicate")
-            conn.commit()
-        except Exception as e:  # one broken source must not stop the run
-            st["error"] = f"{type(e).__name__}: {e}"[:300]
-            log.warning("source %s failed: %s", source["id"], st["error"])
-        log.info("%-16s %s fetched=%d new=%d kept=%d", source["id"], source["language"],
-                 st["fetched"], st["new_items"], st["kept"])
-        conn.execute(
-            "INSERT OR REPLACE INTO source_stats (run_id, source_id, language, fetched, new_items, kept, error)"
-            " VALUES (?,?,?,?,?,?,?)", (ctx.run_id, st["source_id"], st["language"], st["fetched"],
-                                        st["new_items"], st["kept"], st["error"]))
-        stats.append(st)
-    conn.commit()
+              - timedelta(days=collect_cfg["lookback_days"])).strftime("%Y-%m-%dT%H:%M:%SZ")
+    sources = [s for s in ctx.config.sources if s["enabled"] and (not only or s["id"] in only)]
+    stats = [collect_source(ctx, source, cutoff) for source in sources]
+
+    # GDELT often refuses searches, so try the failed ones once more at the end.
+    # first_error is kept in the run history to show how often this helps.
+    if collect_cfg.get("gdelt_retry_failed"):
+        for i, source in enumerate(sources):
+            if source["type"] == "gdelt" and stats[i]["error"]:
+                log.info("retrying %s", source["id"])
+                first_error = stats[i]["error"]
+                stats[i] = {**collect_source(ctx, source, cutoff), "first_error": first_error}
+    ctx.conn.commit()
     return stats
 
 

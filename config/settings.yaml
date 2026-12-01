@@ -9,6 +9,7 @@ collect:
   request_timeout: 20       # seconds
   min_seconds_per_host: 1.5 # politeness delay between requests to the same host
   gdelt_min_interval: 6     # GDELT asks for max one request every 5 s
+  gdelt_retry_failed: true  # trial from 2 Dec 2026: retry failed GDELT searches once, after the other sources
 
 classify:
   model: claude-haiku-5-5

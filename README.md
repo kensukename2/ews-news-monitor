@@ -42,6 +42,10 @@ collect ──► pre-filter ──► classify (Claude) ──► cluster into 
    web search, JMA's press list, and news list pages of agencies that have no
    feed. robots.txt is respected and each site is contacted at most once
    every 1.5 s.
+   Trial, 2–15 December 2026: failed GDELT searches are tried once more after
+   the topic's other sources. The run logs keep the first error as
+   `first_error`. Set `gdelt_retry_failed: false` in `config/settings.yaml`
+   to turn this off.
 2. **Pre-filter** (`ews_news/prefilter.py`): cheap keyword rules per topic and
    language (`config/topics/<topic>/languages/*.yaml`). Japanese works without
    spaces between words.

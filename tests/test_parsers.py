@@ -166,3 +166,23 @@ def test_rss_collect_reports_non_feed_page():
         assert "not a feed" in str(e) and "text/html" in str(e)
     else:
         raise AssertionError("HTML page accepted as a feed")
+
+
+def test_gdelt_does_not_wait_after_the_last_attempt(config, monkeypatch):
+    from types import SimpleNamespace as NS
+    import pytest
+
+    waits, calls = [], []
+    monkeypatch.setattr(gdelt.time, "sleep", waits.append)
+
+    def refuse():
+        raise RuntimeError("429")
+
+    def get(*args, **kwargs):
+        calls.append(1)
+        return NS(status_code=429, raise_for_status=refuse)
+
+    with pytest.raises(RuntimeError):
+        gdelt.collect(config.source("gdelt_en"), NS(config=config, http=NS(get=get)))
+    assert len(calls) == 4
+    assert waits == [20, 40, 60]
