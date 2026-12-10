@@ -1,8 +1,8 @@
 """News search through the Claude API web search tool.
 
 Each configured query runs one web search ($0.01 each). The model then picks
-the results that are recent news about early warnings and writes a short
-snippet for each. Only URLs that really appeared in the search results are
+the results that are recent news on the topic (SEARCH_WHAT in the topic
+module) and writes a short snippet for each. Only URLs that really appeared in the search results are
 kept, so the model cannot invent links.
 """
 
@@ -36,9 +36,7 @@ PICK_SCHEMA = {
 
 PROMPT = """Today is {today}. Run exactly one web search with this query: {query}
 
-Look for news or official press releases published on or after {cutoff} about how early \
-warnings were provided for natural hazards: forecasts, warnings issued, how they were \
-communicated, evacuations or other actions taken, and outcomes.
+Look for news or official press releases published on or after {cutoff} about {what}
 Then list the relevant search results. For each, give its exact URL, its publication \
 date (YYYY-MM-DD) as shown in the search result, and a factual 1-2 sentence snippet in the \
 article's original language, based only on the search result.
@@ -111,7 +109,9 @@ def collect(source: dict, ctx) -> list:
                            "format": {"type": "json_schema", "schema": PICK_SCHEMA}},
             tools=[{"type": "web_search_20250305", "name": "web_search",
                     "max_uses": cfg["max_searches_per_query"]}],
-            messages=[{"role": "user", "content": PROMPT.format(query=query.format(**query_vars(now)), today=today, cutoff=cutoff)}],
+            messages=[{"role": "user", "content": PROMPT.format(
+                query=query.format(**query_vars(now)), today=today, cutoff=cutoff,
+                what=ctx.config.module.SEARCH_WHAT)}],
         )
         ctx.budget.record("web_search", cfg["model"], usage_dict(message.usage),
                           web_search_count(message.usage))

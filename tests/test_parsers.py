@@ -186,3 +186,33 @@ def test_gdelt_does_not_wait_after_the_last_attempt(config, monkeypatch):
         gdelt.collect(config.source("gdelt_en"), NS(config=config, http=NS(get=get)))
     assert len(calls) == 4
     assert waits == [20, 40, 60]
+
+
+def test_websearch_prompt_is_specific_to_each_topic():
+    import re
+    from types import SimpleNamespace as NS
+    from ews_news.collectors import websearch
+    from ews_news.config import load_config
+
+    prompts = {}
+    for topic in ("ews", "ai"):
+        cfg = load_config(topic)
+        sent = []
+        message = NS(content=[NS(type="text", text='{"articles": []}')],
+                     usage=NS(input_tokens=1, output_tokens=1, cache_read_input_tokens=0,
+                              cache_creation_input_tokens=0, server_tool_use=NS(web_search_requests=1)))
+        budget = NS(check=lambda e: None, cost=lambda *a, **k: 0.0, record=lambda *a, **k: 0.0)
+        ctx = NS(config=cfg, budget=budget,
+                 anthropic=NS(messages=NS(create=lambda **k: sent.append(k) or message)))
+        assert websearch.collect(cfg.source("websearch_es"), ctx) == []
+        assert len(sent) == len(cfg.languages["es"]["web_search"]["queries"]) >= 1
+        prompts[topic] = sent[0]["messages"][0]["content"]
+        assert "{" not in prompts[topic]  # every placeholder was filled in
+
+    # EWS keeps exactly the wording it had before the AI search text was added.
+    assert re.search(r"published on or after \d{4}-\d{2}-\d{2} about how early warnings were provided "
+                     r"for natural hazards: forecasts, warnings issued, how they were communicated, "
+                     r"evacuations or other actions taken, and outcomes\.\n", prompts["ews"])
+    assert "artificial intelligence (AI) for weather" in prompts["ai"]
+    assert "Leave out results that do not mention AI" in prompts["ai"]
+    assert "how early warnings were provided" not in prompts["ai"]

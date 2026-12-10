@@ -65,6 +65,10 @@ missed, not received, not acted on), mixed, or not_reported; justify in one sent
 - summary_original: for non-English items, a 1-2 sentence summary in the original \
 language; null for English items."""
 
+# What the daily Claude web search looks for (completes "news ... about ...").
+SEARCH_WHAT = ("how early warnings were provided for natural hazards: forecasts, warnings issued, "
+               "how they were communicated, evacuations or other actions taken, and outcomes.")
+
 MATCH_WHAT = ("the same hazard event (e.g. the same storm, the same earthquake and its "
               "warning, the same flood episode in the same area)")
 

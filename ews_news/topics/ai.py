@@ -77,6 +77,15 @@ III South America, IV North/Central America and Caribbean, V South-West Pacific,
 - summary_original: for non-English items, a 1-2 sentence summary in the original \
 language; null for English items."""
 
+# What the daily Claude web search looks for (completes "news ... about ...").
+SEARCH_WHAT = ("artificial intelligence (AI) for weather, water, climate, early warning or disaster "
+               "risk reduction: new AI weather, climate or hydrological models, and AI being developed, "
+               "tested, put into operational use or governed by national meteorological and "
+               "hydrological services, WMO centres, early warning or disaster management agencies, "
+               "research institutions or companies, including related partnerships, guidance and "
+               "training. Leave out results that do not mention AI, including ordinary weather "
+               "warnings and forecasts.")
+
 MATCH_WHAT = ("the same development (the same AI model, system, project or announcement "
               "by the same institution, including follow-up coverage)")
 
