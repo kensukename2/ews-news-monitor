@@ -78,15 +78,17 @@
       '<br><span class="is-size-7">' + esc(p.developer || "—") + ' <span class="has-text-grey">(' + esc(DEV_TYPES[p.developer_type] || p.developer_type) + ")</span></span></td>" +
       '<td><span class="tag ' + STATUS_CLASS[p.status] + '" title="' + esc(p.status_label) + '">' + p.status + " · " + esc(STATUS_SHORT[p.status]) + "</span>" +
       (p.manual ? '<br><span class="tag is-link is-light mt-1">Manually reviewed</span>' : "") + "</td>" +
-      '<td class="is-size-7">' + (p.manual && p.automatic_status !== p.status ?
+      '<td class="is-size-7">' + (p.added ?
+        '<span class="has-text-grey">Not in the news archive; added by review (see the note):</span><br>' :
+        p.manual && p.automatic_status !== p.status ?
         '<span class="has-text-grey">Status set by review; see the note. From the news archive only:</span><br>' : "") + deps + "</td>" +
       '<td class="is-size-7">' + esc(TYPES[p.product_type] || p.product_type) + "<br>" +
       esc(p.areas.map((a) => (AREAS[a] || a).split(" &")[0]).join(", ")) + "</td>" +
-      '<td class="is-size-7">' + p.n_articles + "<br>" + esc(fmtDate(p.last_mentioned)) + "</td></tr>" +
+      '<td class="is-size-7">' + p.n_articles + "<br>" + (p.last_mentioned ? esc(fmtDate(p.last_mentioned)) : "—") + "</td></tr>" +
       '<tr class="detail-row" data-i="' + i + '" hidden><td></td><td colspan="5">' +
       (p.manual ? '<p class="mb-2"><strong>Review note:</strong> ' + esc(p.note) + " Sources: " +
         p.note_sources.map((u, n) => '<a href="' + esc(safeUrl(u)) + '" target="_blank" rel="noopener noreferrer">' +
-          (n + 1) + "</a>").join(", ") + (p.automatic_status !== p.status ?
+          (n + 1) + "</a>").join(", ") + (!p.added && p.automatic_status !== p.status ?
         '<br><span class="is-size-7 has-text-grey">Automatic status from the archive: ' + p.automatic_status + " · " +
         esc(STATUS_SHORT[p.automatic_status]) + "</span>" : "") + "</p>" : "") +
       (p.manual && !p.assessment ? "" : p.assessment ? '<p class="mb-2">' + esc(p.assessment) + "</p>" : '<p class="has-text-grey mb-2">Assessment pending (next weekly update).</p>') +
@@ -95,7 +97,9 @@
         (p.claims_corrected === 1 ? " claim was" : " claims were") + " lowered or removed because the article does not support the stage first extracted.</p>" : "") +
       (p.claims_waiting ? '<p class="is-size-7 mb-2"><strong>Waiting:</strong> ' + p.claims_waiting +
         (p.claims_waiting === 1 ? " claim is" : " claims are") + " not checked yet and not counted.</p>" : "") +
-      '<p class="is-size-7 mb-1"><strong>Evidence (' + p.evidence.length + '):</strong> first mentioned ' + esc(fmtDate(p.first_mentioned)) + "</p>" +
+      (p.evidence.length ? '<p class="is-size-7 mb-1"><strong>Evidence (' + p.evidence.length + '):</strong> first mentioned ' +
+        esc(fmtDate(p.first_mentioned)) + "</p>" :
+        '<p class="is-size-7 mb-1 has-text-grey">No articles about it in the AI News archive yet.</p>') +
       '<ul class="sources is-size-7">' + evidence + "</ul></td></tr>";
   }
 

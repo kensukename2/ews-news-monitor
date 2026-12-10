@@ -53,3 +53,21 @@ def sample_classification(**overrides):
     }
     data.update(overrides)
     return data
+
+
+@pytest.fixture(autouse=True)
+def no_real_product_overrides(tmp_path_factory, monkeypatch):
+    """Tests do not see the real product_overrides.yaml (reviewed statuses and
+    added products change over time); the real product names list is kept.
+    A test can still point products.ROOT at its own folder."""
+    import shutil
+    from ews_news import products
+    from ews_news.config import ROOT
+
+    root = tmp_path_factory.mktemp("root")
+    for topic_dir in (ROOT / "config" / "topics").iterdir():
+        aliases = topic_dir / "product_aliases.yaml"
+        if aliases.exists():
+            (root / "config" / "topics" / topic_dir.name).mkdir(parents=True)
+            shutil.copy(aliases, root / "config" / "topics" / topic_dir.name / aliases.name)
+    monkeypatch.setattr(products, "ROOT", root)

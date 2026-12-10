@@ -153,6 +153,7 @@ Each product:
 | `released` | bool | Launched, available, open-sourced or used operationally by anyone. |
 | `deployments` | list | `{"institution", "short_name", "type", "country", "stage", "eligible", "check_reason", "last_date"}`; `stage` is `operational`, `testing`, `planned` or `research` (most advanced stage per institution, after the check); `eligible` = NMHS or WMO centre; `check_reason` is null for types that are not checked (e.g. companies). |
 | `manual`, `automatic_status`, `note`, `note_sources` | | Manual correction from `config/topics/ai/product_overrides.yaml`; if it changes the status, the automatic texts are left out. |
+| `added` | bool | `true` for a product listed only from `product_overrides.yaml` (`add: true`) because the news archive has no articles about it: `automatic_status` is null, `n_articles` 0, `evidence` empty, and `deployments` holds the reviewed institution. It disappears once the archive has a product with the same name, which then gets the reviewed status. |
 | `claims_waiting`, `claims_corrected` | int | Claims not checked yet (not counted); claims lowered or removed by the check. |
 | `status`, `status_label` | int, string | 1 operational at an eligible institution; 2 testing at an eligible institution; 4 released / used by others, no confirmed use or test found at an eligible institution; 3 research. The most advanced stage wins. |
 | `status_basis` | string | Short reason, e.g. "Tested by ECMWF and KMSA since Oct 2026; no operational use yet". |

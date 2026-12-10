@@ -585,8 +585,16 @@ def assess(conn, config, budget, client) -> dict:
 
 # ------------------------------------------------------------------ 4. output
 
+DEVELOPER_TYPES = ["NMHS", "WMO_centre", "WMO", "national_ews_agency", "other_national_agency",
+                   "international", "research", "private_sector", "NGO", "other"]
+
+
 def load_overrides(config) -> dict:
-    """config/topics/ai/product_overrides.yaml: {product key: {status, note, sources}}."""
+    """config/topics/ai/product_overrides.yaml: {product key: {status, note, sources}}.
+
+    An entry with `add: true` also describes a product that is not in the news
+    archive (developer, developer_type, product_type, areas, institution,
+    institution_type). It is listed only while no archive product has that name."""
     path = ROOT / "config" / "topics" / config.topic / "product_overrides.yaml"
     data = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
     out = {}
@@ -598,8 +606,39 @@ def load_overrides(config) -> dict:
         if o.get("status") not in STATUS_LABELS or not sources:
             log.warning("product_overrides.yaml: ignoring %s (needs status 1-4 and a source link)", name)
             continue
-        out[_key(str(name))] = {"status": o["status"], "note": o.get("note") or "", "sources": sources}
+        entry = {"status": o["status"], "note": o.get("note") or "", "sources": sources}
+        if o.get("add"):
+            areas = [a for a in AREAS if a in (o.get("areas") or [])]
+            if o.get("product_type") not in PRODUCT_TYPES or o.get("developer_type") not in DEVELOPER_TYPES \
+                    or not areas or (o.get("institution_type") or "NMHS") not in DEVELOPER_TYPES:
+                log.warning("product_overrides.yaml: not adding %s (check product_type, developer_type, "
+                            "areas and institution_type)", name)
+                continue
+            entry["add"] = {"name": str(name), **{k: o.get(k) for k in (
+                "developer", "developer_type", "product_type", "institution", "institution_short_name",
+                "institution_type", "country", "aliases")}, "areas": areas}
+        out[_key(str(name))] = entry
     return out
+
+
+def _added_product(o: dict) -> dict:
+    """A product listed from product_overrides.yaml only (no articles in the archive)."""
+    a = o["add"]
+    stage = {1: "operational", 2: "testing", 3: "research"}.get(o["status"])
+    deployments = []
+    if stage and a.get("institution"):
+        itype = a.get("institution_type") or "NMHS"
+        deployments.append({"institution": a["institution"], "short_name": a.get("institution_short_name"),
+                            "type": itype, "country": (a.get("country") or "").upper() or None,
+                            "stage": stage, "eligible": itype in ELIGIBLE, "check_reason": None,
+                            "last_date": None})
+    return {"key": _key(a["name"]), "name": a["name"], "aliases": list(a.get("aliases") or []),
+            "is_named": True, "developer": a.get("developer"), "developer_type": a["developer_type"],
+            "product_type": a["product_type"], "areas": a["areas"], "released": True,
+            "deployments": deployments, "first_mentioned": None, "last_mentioned": None,
+            "n_articles": 0, "evidence": [], "claims_waiting": 0, "claims_corrected": 0,
+            "status": o["status"], "status_label": STATUS_LABELS[o["status"]],
+            "status_basis": None, "assessment": None, "assessed_at": None, "added": True}
 
 
 def write_json(conn, config) -> dict:
@@ -608,14 +647,18 @@ def write_json(conn, config) -> dict:
     tz = config.settings["timezone"]
     products = [db.loads(r[0]) for r in conn.execute("SELECT data_json FROM products")]
     overrides = load_overrides(config)
+    names = {_key(p["name"]) for p in products}
+    products += [_added_product(overrides[k]) for k in overrides
+                 if k not in names and overrides[k].get("add")]
     unused = set(overrides) - {_key(p["name"]) for p in products}
     if unused:
         log.warning("product_overrides.yaml: no such product on the page: %s", ", ".join(sorted(unused)))
     for p in products:
         o = overrides.get(_key(p["name"]))
-        p["manual"], p["automatic_status"] = bool(o), p["status"]
+        p["manual"], p["added"] = bool(o), p.get("added", False)
+        p["automatic_status"] = None if p["added"] else p["status"]
         if o:
-            if o["status"] != p["status"]:      # the automatic text would contradict it
+            if o["status"] != p["status"] or p["added"]:   # the automatic text would contradict it
                 p["assessment"] = p["status_basis"] = None
             p.update(status=o["status"], status_label=STATUS_LABELS[o["status"]],
                      note=o["note"], note_sources=o["sources"])

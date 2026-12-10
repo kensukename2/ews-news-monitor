@@ -293,3 +293,35 @@ def test_product_is_not_listed_as_its_own_institution(ai_config):
     add_article(conn, ai_config, "https://m/1", [mention("MAZU", "operational", "other", "MAZU")])
     products.aggregate(conn, ai_config)
     assert only_product(conn, ai_config)["deployments"] == []
+
+
+def test_reviewed_product_can_be_added_until_the_archive_has_it(ai_config, tmp_path, monkeypatch):
+    conn = db.connect(ai_config.path("database"))
+    add_article(conn, ai_config, "https://l/1", [mention("Other", "planned", maturity="released")])
+    confirm_claims(conn, ai_config)
+    folder = tmp_path / "config" / "topics" / "ai"
+    folder.mkdir(parents=True)
+    entry = ("NewCast: {add: true, status: 1, note: In use, sources: ['https://example.org/'], "
+             "developer: Met Service, developer_type: NMHS, product_type: nowcasting, "
+             "areas: [warnings, nonsense], institution: Met Service, institution_type: NMHS, country: us}\n"
+             "Broken: {add: true, status: 1, sources: ['https://example.org/'], developer_type: NMHS, "
+             "product_type: not_a_type, areas: [warnings]}\n")
+    (folder / "product_overrides.yaml").write_text(entry)
+    monkeypatch.setattr(products, "ROOT", tmp_path)
+    out = products.write_json(conn, ai_config)
+    got = {p["name"]: p for p in out["products"]}
+    assert set(got) == {"NewCast", "Other"}          # the invalid entry is not added
+    n = got["NewCast"]
+    assert (n["status"], n["manual"], n["added"], n["automatic_status"], n["n_articles"]) == (1, True, True, None, 0)
+    assert n["areas"] == ["warnings"] and n["evidence"] == [] and n["assessment"] is None
+    assert n["deployments"][0]["stage"] == "operational" and n["deployments"][0]["eligible"]
+    assert n["deployments"][0]["country"] == "US"
+    assert got["Other"]["added"] is False and out["counts"][1] == 1
+
+    # Once the archive has a product with that name, it is used instead (no duplicate).
+    add_article(conn, ai_config, "https://l/2", [mention("NewCast", "planned", maturity="released")])
+    confirm_claims(conn, ai_config)
+    got = {p["name"]: p for p in products.write_json(conn, ai_config)["products"]}
+    assert [p for p in got if p == "NewCast"] == ["NewCast"]
+    assert (got["NewCast"]["added"], got["NewCast"]["manual"], got["NewCast"]["status"]) == (False, True, 1)
+    assert got["NewCast"]["n_articles"] == 1

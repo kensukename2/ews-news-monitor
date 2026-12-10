@@ -27,3 +27,39 @@ MAZU:
     - https://www.cma.gov.cn/ztbd/2026zt/20260120/2026012004/202601/t20260123_7562456.html
     - https://www.cma.gov.cn/ztbd/2026zt/20260714/2026071404/202607/t20260718_7933518.html
     - https://www.cma.gov.cn/2011xwzx/2011xmtjj/202607/t20260716_7928981.html
+
+# Products not in the news archive can be added with `add: true` and a short
+# description. They are listed only while the archive has no product with
+# the same name; after that the archive product gets this reviewed status.
+#   developer_type and institution_type: NMHS, WMO_centre, WMO,
+#     national_ews_agency, other_national_agency, international, research,
+#     private_sector, NGO, other
+#   product_type: weather_model, nowcasting, subseasonal_climate,
+#     post_processing, observation_data, hydrology_flood, warning_impact,
+#     decision_support, llm_assistant, other
+#   areas: observations, data_processing, forecasting, guidance, hydrology,
+#     warnings, communication, climate_services, operations, other
+
+ProbSevere v3:
+  add: true
+  status: 1
+  note: >-
+    Machine-learning nowcasting guidance (gradient-boosted decision trees on
+    satellite, radar, lightning and NWP data) giving next-hour probabilities
+    of severe hail, severe wind and tornadoes for storms over the contiguous
+    United States. In operations at NOAA since August 2025: the NWS
+    announced that NCEP Central Operations would upgrade ProbSevere from
+    version 2 to 3 with MRMS v12.3, effective on or about 5 August 2025.
+  sources:
+    - https://www.weather.gov/media/notification/pdf_2025/scn25-46_Updated_MRMS_v12.3.pdf
+    - https://cimss.ssec.wisc.edu/probsevere/ps
+    - https://repository.library.noaa.gov/view/noaa/67694
+  developer: NOAA/NESDIS and CIMSS (University of Wisconsin-Madison)
+  developer_type: NMHS
+  product_type: nowcasting
+  areas: [forecasting, warnings]
+  institution: NOAA National Weather Service
+  institution_short_name: NWS
+  institution_type: NMHS
+  country: US
+  aliases: [NOAA/CIMSS ProbSevere, ProbSevere version 3]
