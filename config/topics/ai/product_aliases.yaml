@@ -37,3 +37,10 @@ ProbSevere v3:
   - ProbSevere
   - ProbSevere version 3
   - NOAA/CIMSS ProbSevere
+
+NVIDIA StormScope:   # Vaisala Xweather's lightning work uses StormScope (2026-12-10)
+  - StormScope
+  - Vaisala Xweather lightning forecasting AI (unnamed)
+  - Vaisala Xweather AI-powered early warning system (unnamed)
+  - Vaisala Xweather NVIDIA AI early warning
+  - NVIDIA AI models combined with proprietary lightning data

@@ -325,3 +325,35 @@ def test_reviewed_product_can_be_added_until_the_archive_has_it(ai_config, tmp_p
     assert [p for p in got if p == "NewCast"] == ["NewCast"]
     assert (got["NewCast"]["added"], got["NewCast"]["manual"], got["NewCast"]["status"]) == (False, True, 1)
     assert got["NewCast"]["n_articles"] == 1
+
+
+def test_developer_can_be_corrected_without_fixing_the_status(ai_config, tmp_path, monkeypatch):
+    conn = db.connect(ai_config.path("database"))
+    add_article(conn, ai_config, "https://l/1", [mention("Tool X", "planned", maturity="released")])
+    confirm_claims(conn, ai_config)
+    folder = tmp_path / "config" / "topics" / "ai"
+    folder.mkdir(parents=True)
+    (folder / "product_overrides.yaml").write_text(
+        "Tool X: {developer: Real Maker, developer_type: private_sector, note: Their model, "
+        "sources: ['https://example.org/']}\n"
+        "No source: {developer: Someone}\n"
+        "Bad type: {developer_type: wizard, sources: ['https://example.org/']}\n")
+    monkeypatch.setattr(products, "ROOT", tmp_path)
+    assert set(products.load_overrides(ai_config)) == {"tool x"}
+    p = {x["name"]: x for x in products.write_json(conn, ai_config)["products"]}["Tool X"]
+    assert (p["developer"], p["developer_type"]) == ("Real Maker", "private_sector")
+    assert (p["manual"], p["status"], p["automatic_status"]) == (False, 4, 4)   # status stays automatic
+    assert p["developer_sources"] == ["https://example.org/"] and p["developer_note"] == "Their model"
+
+
+def test_article_naming_a_product_twice_counts_once(ai_config, tmp_path, monkeypatch):
+    conn = db.connect(ai_config.path("database"))
+    folder = tmp_path / "config" / "topics" / "ai"
+    folder.mkdir(parents=True)
+    (folder / "product_aliases.yaml").write_text("Tool X:\n  - Tool X lightning AI (unnamed)\n")
+    monkeypatch.setattr(products, "ROOT", tmp_path)
+    add_article(conn, ai_config, "https://l/1", [mention("Tool X", "planned", maturity="released"),
+                                                 mention("Tool X lightning AI (unnamed)", "planned")])
+    confirm_claims(conn, ai_config)
+    p = {x["name"]: x for x in products.write_json(conn, ai_config)["products"]}["Tool X"]
+    assert p["n_articles"] == 1 and len(p["evidence"]) == 1

@@ -91,6 +91,9 @@
           (n + 1) + "</a>").join(", ") + (!p.added && p.automatic_status !== p.status ?
         '<br><span class="is-size-7 has-text-grey">Automatic status from the archive: ' + p.automatic_status + " · " +
         esc(STATUS_SHORT[p.automatic_status]) + "</span>" : "") + "</p>" : "") +
+      (p.developer_sources ? '<p class="is-size-7 mb-2"><strong>Developer corrected by review:</strong> ' +
+        esc(p.developer_note) + " Sources: " + p.developer_sources.map((u, n) => '<a href="' + esc(safeUrl(u)) +
+        '" target="_blank" rel="noopener noreferrer">' + (n + 1) + "</a>").join(", ") + "</p>" : "") +
       (p.manual && !p.assessment ? "" : p.assessment ? '<p class="mb-2">' + esc(p.assessment) + "</p>" : '<p class="has-text-grey mb-2">Assessment pending (next weekly update).</p>') +
       (p.status_basis ? '<p class="is-size-7 mb-2"><strong>Basis:</strong> ' + esc(p.status_basis) + "</p>" : "") +
       (p.claims_corrected ? '<p class="is-size-7 mb-2"><strong>Check:</strong> ' + p.claims_corrected +

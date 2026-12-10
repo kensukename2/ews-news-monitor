@@ -445,6 +445,8 @@ def aggregate(conn, config, _story_merges=None) -> int:
                         "type": type_, "country": (d.get("country") or "").upper() or None,
                         "stage": stage, "eligible": type_ in ELIGIBLE, "check_reason": reason,
                         "last_date": max(date, old["last_date"]) if old else date}
+            if any(x["item_id"] == r["item_id"] for x in e["evidence"]):
+                continue       # one article that names the product twice counts once
             e["evidence"].append({
                 "item_id": r["item_id"], "story_id": r["story_id"], "date": date,
                 "title": r["title"], "title_en": cls.get("title_en"), "url": r["url"],
@@ -592,6 +594,8 @@ DEVELOPER_TYPES = ["NMHS", "WMO_centre", "WMO", "national_ews_agency", "other_na
 def load_overrides(config) -> dict:
     """config/topics/ai/product_overrides.yaml: {product key: {status, note, sources}}.
 
+    An entry without `status` but with `developer` and/or `developer_type` only
+    corrects who developed the product; its status stays automatic.
     An entry with `add: true` also describes a product that is not in the news
     archive (developer, developer_type, product_type, areas, institution,
     institution_type). It is listed only while no archive product has that name."""
@@ -603,10 +607,17 @@ def load_overrides(config) -> dict:
         sources = o.get("sources") or []
         sources = [u for u in ([sources] if isinstance(sources, str) else sources)
                    if str(u).startswith("http")]
-        if o.get("status") not in STATUS_LABELS or not sources:
-            log.warning("product_overrides.yaml: ignoring %s (needs status 1-4 and a source link)", name)
+        status = o.get("status")
+        dev_fix = {k: o[k] for k in ("developer", "developer_type") if o.get(k)}
+        if dev_fix.get("developer_type", "NMHS") not in DEVELOPER_TYPES:
+            log.warning("product_overrides.yaml: ignoring %s (unknown developer_type)", name)
             continue
-        entry = {"status": o["status"], "note": o.get("note") or "", "sources": sources}
+        if not sources or (status not in STATUS_LABELS and (o.get("add") or not dev_fix)):
+            log.warning("product_overrides.yaml: ignoring %s (needs status 1-4, or a developer correction, "
+                        "and a source link)", name)
+            continue
+        entry = {"status": status if status in STATUS_LABELS else None, "note": o.get("note") or "",
+                 "sources": sources, "developer_fix": dev_fix}
         if o.get("add"):
             areas = [a for a in AREAS if a in (o.get("areas") or [])]
             if o.get("product_type") not in PRODUCT_TYPES or o.get("developer_type") not in DEVELOPER_TYPES \
@@ -655,9 +666,11 @@ def write_json(conn, config) -> dict:
         log.warning("product_overrides.yaml: no such product on the page: %s", ", ".join(sorted(unused)))
     for p in products:
         o = overrides.get(_key(p["name"]))
-        p["manual"], p["added"] = bool(o), p.get("added", False)
+        p["manual"], p["added"] = bool(o and o["status"]), p.get("added", False)
         p["automatic_status"] = None if p["added"] else p["status"]
-        if o:
+        if o and o["developer_fix"] and not p["added"]:     # who built it, corrected by review
+            p.update(o["developer_fix"], developer_note=o["note"], developer_sources=o["sources"])
+        if o and o["status"]:
             if o["status"] != p["status"] or p["added"]:   # the automatic text would contradict it
                 p["assessment"] = p["status_basis"] = None
             p.update(status=o["status"], status_label=STATUS_LABELS[o["status"]],

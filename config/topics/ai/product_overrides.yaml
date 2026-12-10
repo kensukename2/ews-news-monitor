@@ -28,6 +28,10 @@ MAZU:
     - https://www.cma.gov.cn/ztbd/2026zt/20260714/2026071404/202607/t20260718_7933518.html
     - https://www.cma.gov.cn/2011xwzx/2011xmtjj/202607/t20260716_7928981.html
 
+# To correct only who developed a product, leave out `status` and give
+# `developer` and/or `developer_type` with a note and sources; the status then
+# stays automatic.
+
 # Products not in the news archive can be added with `add: true` and a short
 # description. They are listed only while the archive has no product with
 # the same name; after that the archive product gets this reviewed status.
@@ -63,3 +67,15 @@ ProbSevere v3:
   institution_type: NMHS
   country: US
   aliases: [NOAA/CIMSS ProbSevere, ProbSevere version 3]
+
+NVIDIA StormScope:
+  developer: NVIDIA
+  developer_type: private_sector
+  note: >-
+    StormScope is NVIDIA's short-range forecasting model (part of the Earth-2
+    family). Vaisala Xweather is combining it with its lightning data to extend
+    lightning forecasts from one to three hours; most archive articles are
+    copies of Vaisala's announcement.
+  sources:
+    - https://blogs.nvidia.com/blog/europe-earth-2-open-models-weather-climate-prediction/
+    - https://www.xweather.com/blog/vaisala-xweather-collaborates-with-nvidia-to-deliver-ai-powered-early-warning-for-high-impact-weather
