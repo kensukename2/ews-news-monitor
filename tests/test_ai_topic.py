@@ -39,7 +39,7 @@ def sample(**overrides):
 
 def test_config_loads_ai_topic(ai_config):
     assert ai_config.topic == "ai"
-    assert ai_config.settings["budget"]["monthly_usd"] == 5.0
+    assert ai_config.settings["budget"]["monthly_usd"] == 10.0
     assert ai_config.module is ai
     assert set(ai_config.languages) == {"en", "ja", "es"}
     assert load_config("ai").settings["paths"]["site_data"] == "site/ai_news/data"

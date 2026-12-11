@@ -101,3 +101,12 @@ gdelt:
 web_search:
   queries:
     - "{month_en} news AI weather forecasting model meteorological service OR early warning OR flood forecasting"
+    # Wider English search from 11 Dec 2026 (AI News budget raised to $10/month):
+    - "{month_en} national meteorological service artificial intelligence forecasting operational OR trial OR pilot"
+    - "{month_en} AI weather forecasting Africa OR Asia OR Caribbean OR Pacific OR Latin America meteorological department"
+    - "{month_en} AI hurricane OR cyclone OR typhoon forecast model"
+    - "{month_en} AI nowcasting radar OR satellite thunderstorm OR lightning OR hail OR heavy rain"
+    - "{month_en} machine learning flood forecasting OR drought early warning OR hydrological service"
+    - "{month_en} AI early warning system disaster risk reduction alerts"
+    - "{month_en} AI seasonal OR subseasonal OR climate prediction model machine learning"
+    - "{month_en} company OR startup launches AI weather model OR AI forecasting platform"

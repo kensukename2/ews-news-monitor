@@ -84,11 +84,12 @@ collect ──► pre-filter ──► classify (Claude) ──► cluster into 
 
 All Claude calls are logged with their cost in each topic's `api_usage`
 table and capped by `budget.monthly_usd` in `config/topics/<topic>/topic.yaml`
-(**$5 per topic per month**, $10 in total). Each run may spend what is left
+(**$5 per month for EWS News, $10 for AI News**). Each run may spend what is left
 this month divided by the days left; work that does not fit stays pending for
-the next day. Typical daily cost per topic: 3 web searches (~$0.011 each) +
-classifications (~$0.0003 each) + story matching (~$0.0001 each), about
-**$1.5–2 per topic per month**. Check spending with `python -m ews_news report`.
+the next day. Typical daily cost: web searches (~$0.011 each; EWS News 3 a day,
+AI News 11 a day, 9 of them in English) + classifications (~$0.0003 each) +
+story matching (~$0.0001 each), about **$1.5–2 a month for EWS News and
+$4–5 for AI News**. Check spending with `python -m ews_news report`.
 
 ## Setup (local)
 

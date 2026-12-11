@@ -13,7 +13,7 @@ paths:
   site_data: site/ai_news/data
 
 budget:
-  monthly_usd: 5.0      # separate from EWS News
+  monthly_usd: 10.0     # separate from EWS News; raised from 5 for the wider English search (user, 2026-12-11)
 
 cluster:
   window_days: 10       # same AI system + same kind of news: max days apart

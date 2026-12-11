@@ -157,6 +157,15 @@ en:
     agency_type: private_sector
     enabled: true
 
+  - id: met_tech_intl
+    name: Meteorological Technology International
+    type: rss
+    url: https://www.meteorologicaltechnologyinternational.com/feed
+    language: en
+    prefilter: loose          # all meteorological technology: one AI term is enough
+    agency_type: media
+    enabled: true
+
   - id: eos
     name: Eos (AGU)
     type: rss
