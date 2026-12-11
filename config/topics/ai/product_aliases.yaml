@@ -16,6 +16,7 @@ Probabilistic Bias Correction (PBC):
   - PBC model
   - Probabilistic Bias Correction
   - Probabilistic Bias Correction framework
+  - AI subseasonal forecasting tool (unnamed)   # MIT PBC study reports, 14 Oct 2026 (review 2026-12-11)
 
 MAZU:
   - Mazu
@@ -27,6 +28,7 @@ AIFS:
 WeatherNext:
   - WeatherNext 2
   - Google WeatherNext
+  - Google DeepMind hurricane track weather model (unnamed)   # Google's cyclone model (review 2026-12-11)
 
 NVIDIA Earth-2:
   - Earth-2
@@ -44,3 +46,20 @@ NVIDIA StormScope:   # Vaisala Xweather's lightning work uses StormScope (2026-1
   - Vaisala Xweather AI-powered early warning system (unnamed)
   - Vaisala Xweather NVIDIA AI early warning
   - NVIDIA AI models combined with proprietary lightning data
+
+# Merged by review, 2026-12-11 (same product under two entries):
+Google DeepMind weather datasets (PARDIG and SatWeave):
+  - DeepMind weather and satellite datasets (unnamed)
+  - PARDIG
+  - SatWeave
+
+Hail-StormScope:   # CSU, University of Wyoming and NVIDIA, NSF-funded hail project
+  - AI hail prediction system (unnamed)
+
+Atmo:   # DOST/PAGASA launch of Atmo's AI forecast, 17 Nov 2026
+  - AI-powered weather forecasting system (unnamed) (Philippines DOST/PAGASA)
+
+# Renamed by review, 2026-12-11: China Daily (30 Oct 2026) describes a typhoon
+# cloud image interpretation model, not a second extreme weather forecast model.
+CMA Fengyun typhoon cloud image interpretation model (unnamed):
+  - CMA AI extreme weather forecasting model built on Fengyun satellite data (unnamed)

@@ -79,3 +79,35 @@ NVIDIA StormScope:
   sources:
     - https://blogs.nvidia.com/blog/europe-earth-2-open-models-weather-climate-prediction/
     - https://www.xweather.com/blog/vaisala-xweather-collaborates-with-nvidia-to-deliver-ai-powered-early-warning-for-high-impact-weather
+
+Atmo:
+  developer: Atmo Inc.
+  developer_type: private_sector
+  note: >-
+    Atmo is a US company. The Philippines' Department of Science and Technology
+    (DOST) and PAGASA launched the AI forecast built on Atmo's model on
+    17 November 2026, under a partnership that began in 2023.
+  sources:
+    - https://asti.dost.gov.ph/?p=32604
+    - https://www.philstar.com/bansa/2026/11/19/2571116/ai-enabled-weather-forecast-launched
+
+Hail-StormScope:
+  developer: Colorado State University and University of Wyoming, with NVIDIA
+  developer_type: research
+  note: >-
+    NSF-funded project of three Colorado State University and two University of
+    Wyoming professors; its storm-tracking model is built on an NVIDIA AI model.
+  sources:
+    - https://www.kunc.org/regional-news/2026-11-03/to-better-predict-destructive-hail-these-scientists-are-turning-to-ai
+    - https://www.meteorologicaltechnologyinternational.com/news/extreme-weather/colorado-state-university-and-nvidia-partner-to-extend-severe-storm-prediction-lead-times.html
+
+CMA Fengyun typhoon cloud image interpretation model (unnamed):
+  developer: National Satellite Meteorological Center (China Meteorological Administration)
+  developer_type: NMHS
+  note: >-
+    Analyses Fengyun satellite typhoon cloud images every 15 minutes and writes
+    a text report on location, intensity, structure and likely evolution. It is
+    the other of the two models China Daily reported, next to the severe
+    convective weather warning model.
+  sources:
+    - https://www.chinadaily.com.cn/a/202610/30/WS6ae3eff6e4b06d4aa0565fee.html
