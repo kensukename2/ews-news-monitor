@@ -1,0 +1,348 @@
+{
+  "run_id": 60,
+  "started_at": "2026-12-11T08:29:27Z",
+  "status": "partial",
+  "sources": [
+    {
+      "source_id": "wmo_press",
+      "language": "en",
+      "fetched": 0,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "wmo_news",
+      "language": "en",
+      "fetched": 5,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "ecmwf",
+      "language": "en",
+      "fetched": 10,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "eumetsat",
+      "language": "en",
+      "fetched": 10,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "itu_ai4good",
+      "language": "en",
+      "fetched": 500,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "preventionweb",
+      "language": "en",
+      "fetched": 40,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "undrr",
+      "language": "en",
+      "fetched": 40,
+      "new_items": 1,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "reliefweb_ai",
+      "language": "en",
+      "fetched": 0,
+      "new_items": 0,
+      "kept": 0,
+      "error": "ValueError: not a feed (content-type text/html; charset=UTF-8, starts ''); blocked or moved?"
+    },
+    {
+      "source_id": "gdelt_en",
+      "language": "en",
+      "fetched": 34,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "websearch_en",
+      "language": "en",
+      "fetched": 23,
+      "new_items": 13,
+      "kept": 13,
+      "error": null
+    },
+    {
+      "source_id": "noaa_news",
+      "language": "en",
+      "fetched": 10,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "metoffice_news",
+      "language": "en",
+      "fetched": 16,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "deepmind",
+      "language": "en",
+      "fetched": 100,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "google_research",
+      "language": "en",
+      "fetched": 100,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "nvidia_blog",
+      "language": "en",
+      "fetched": 18,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "msr_blog",
+      "language": "en",
+      "fetched": 10,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "met_tech_intl",
+      "language": "en",
+      "fetched": 10,
+      "new_items": 7,
+      "kept": 2,
+      "error": null
+    },
+    {
+      "source_id": "eos",
+      "language": "en",
+      "fetched": 15,
+      "new_items": 1,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "phys_earth",
+      "language": "en",
+      "fetched": 30,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "theverge_ai",
+      "language": "en",
+      "fetched": 10,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "hpcwire",
+      "language": "en",
+      "fetched": 0,
+      "new_items": 0,
+      "kept": 0,
+      "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.hpcwire.com/feed/"
+    },
+    {
+      "source_id": "bbc_science",
+      "language": "en",
+      "fetched": 42,
+      "new_items": 1,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "jma_press",
+      "language": "ja",
+      "fetched": 40,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "nhk_news",
+      "language": "ja",
+      "fetched": 7,
+      "new_items": 4,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "nhk_society",
+      "language": "ja",
+      "fetched": 144,
+      "new_items": 3,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "nhk_science",
+      "language": "ja",
+      "fetched": 33,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "itmedia_ai",
+      "language": "ja",
+      "fetched": 20,
+      "new_items": 3,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "nikkei_xtech",
+      "language": "ja",
+      "fetched": 100,
+      "new_items": 1,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "impress_watch",
+      "language": "ja",
+      "fetched": 20,
+      "new_items": 8,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "gdelt_ja",
+      "language": "ja",
+      "fetched": 1,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "websearch_ja",
+      "language": "ja",
+      "fetched": 0,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "gdelt_es",
+      "language": "es",
+      "fetched": 8,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "websearch_es",
+      "language": "es",
+      "fetched": 0,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "aemet_news",
+      "language": "es",
+      "fetched": 10,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "senamhi_pe",
+      "language": "es",
+      "fetched": 24,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "elpais_tec",
+      "language": "es",
+      "fetched": 22,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "xataka",
+      "language": "es",
+      "fetched": 30,
+      "new_items": 4,
+      "kept": 0,
+      "error": null
+    },
+    {
+      "source_id": "elpais_america",
+      "language": "es",
+      "fetched": 102,
+      "new_items": 0,
+      "kept": 0,
+      "error": null
+    }
+  ],
+  "classify": {
+    "classified": 15,
+    "relevant": 12,
+    "review": 0,
+    "errors": 0,
+    "copied": 0,
+    "left_pending": 0,
+    "budget_stopped": false,
+    "cost_usd": 0.1095
+  },
+  "stories_touched": 9,
+  "fatal_error": null,
+  "budget": {
+    "spent_month_usd": 0.5279,
+    "allowance_run_usd": 0.4563,
+    "monthly_usd": 10.0
+  },
+  "by_language": {
+    "en": {
+      "fetched": 1023,
+      "new_items": 23,
+      "kept": 15,
+      "errors": 2
+    },
+    "ja": {
+      "fetched": 365,
+      "new_items": 19,
+      "kept": 0,
+      "errors": 0
+    },
+    "es": {
+      "fetched": 196,
+      "new_items": 4,
+      "kept": 0,
+      "errors": 0
+    }
+  }
+}
