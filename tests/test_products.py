@@ -357,3 +357,19 @@ def test_article_naming_a_product_twice_counts_once(ai_config, tmp_path, monkeyp
     confirm_claims(conn, ai_config)
     p = {x["name"]: x for x in products.write_json(conn, ai_config)["products"]}["Tool X"]
     assert p["n_articles"] == 1 and len(p["evidence"]) == 1
+
+
+def test_removed_product_is_dropped_from_products_and_countries(ai_config, tmp_path, monkeypatch):
+    conn = db.connect(ai_config.path("database"))
+    add_article(conn, ai_config, "https://l/1", [mention("Tool X"), mention("Crime AI", inst="KNPA")])
+    folder = tmp_path / "config" / "topics" / "ai"
+    folder.mkdir(parents=True)
+    (folder / "product_overrides.yaml").write_text(
+        "Crime AI: {remove: true, note: Not about weather, sources: ['https://example.org/']}\n"
+        "No source: {remove: true}\n")
+    monkeypatch.setattr(products, "ROOT", tmp_path)
+    assert set(products.load_overrides(ai_config)) == {"crime ai"}
+    confirm_claims(conn, ai_config)
+    names = [x["name"] for x in products.write_json(conn, ai_config)["products"]]
+    assert names == ["Tool X"]
+    assert {r["product"] for r in claims.collect(conn, ai_config)["KR"]} == {"Tool X"}

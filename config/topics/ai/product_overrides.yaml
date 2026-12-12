@@ -32,6 +32,10 @@ MAZU:
 # `developer` and/or `developer_type` with a note and sources; the status then
 # stays automatic.
 
+# A product that is not AI for weather, water, climate or early warning can be
+# removed with `remove: true`, a note and a source; its claims then do not count
+# for the countries page either.
+
 # Products not in the news archive can be added with `add: true` and a short
 # description. They are listed only while the archive has no product with
 # the same name; after that the archive product gets this reviewed status.
@@ -111,3 +115,24 @@ CMA Fengyun typhoon cloud image interpretation model (unnamed):
     convective weather warning model.
   sources:
     - https://www.chinadaily.com.cn/a/202610/30/WS6ae3eff6e4b06d4aa0565fee.html
+
+# Removed by review, 2026-12-12: Concytec (Prociencia) research grants in Peru.
+# The article does not say the two disaster projects use AI, and the AI
+# project (TerritorIA Peru) is for crime prevention.
+Debris-flow forecasting system for vulnerable ravines in Lima (unnamed):
+  remove: true
+  note: Research grant for a debris-flow forecasting system; the article does not say it uses AI.
+  sources:
+    - https://infobae.com/peru/2026/12/11/peru-financiara-proyectos-de-ia-para-prevenir-robos-y-tecnologia-satelital-para-prevenir-inundaciones-por-el-fenomeno-el-nino
+
+Satellite technology against El Niño-related floods (unnamed):
+  remove: true
+  note: Research grants for radar and satellite flood monitoring; the article does not say they use AI.
+  sources:
+    - https://infobae.com/peru/2026/12/11/peru-financiara-proyectos-de-ia-para-prevenir-robos-y-tecnologia-satelital-para-prevenir-inundaciones-por-el-fenomeno-el-nino
+
+AI platform for processing territorial information (unnamed):
+  remove: true
+  note: TerritorIA Peru uses AI for crime prevention, not for weather, water, climate or early warning.
+  sources:
+    - https://infobae.com/peru/2026/12/11/peru-financiara-proyectos-de-ia-para-prevenir-robos-y-tecnologia-satelital-para-prevenir-inundaciones-por-el-fenomeno-el-nino

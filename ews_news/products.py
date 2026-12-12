@@ -362,6 +362,7 @@ def _strip_developer(name: str, developer) -> str:
 def aggregate(conn, config, _story_merges=None) -> int:
     """Rebuild the products table from all mentions (no API calls)."""
     aliases = load_aliases(config, conn)
+    removed = {k for k, o in load_overrides(config).items() if o.get("remove")}
     verdicts = claims.load(conn)
     rows = conn.execute(
         "SELECT m.item_id, m.data_json AS mentions, i.title, i.url, i.source_name, i.language, "
@@ -383,7 +384,7 @@ def aggregate(conn, config, _story_merges=None) -> int:
                 if _key(a) in alias_to_key and not canonical:
                     key = alias_to_key[_key(a)]
                     break
-            if not key:
+            if not key or _key(canonical or p["name"]) in removed:
                 continue
             for a in [p["name"]] + list(p.get("aliases") or []):
                 alias_to_key.setdefault(_key(a), key)
@@ -598,7 +599,10 @@ def load_overrides(config) -> dict:
     corrects who developed the product; its status stays automatic.
     An entry with `add: true` also describes a product that is not in the news
     archive (developer, developer_type, product_type, areas, institution,
-    institution_type). It is listed only while no archive product has that name."""
+    institution_type). It is listed only while no archive product has that name.
+    An entry with `remove: true` (and a note and source) drops a product that is not
+    AI for weather, water, climate or early warning; its claims then do not count
+    for the countries page either."""
     path = ROOT / "config" / "topics" / config.topic / "product_overrides.yaml"
     data = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
     out = {}
@@ -607,6 +611,13 @@ def load_overrides(config) -> dict:
         sources = o.get("sources") or []
         sources = [u for u in ([sources] if isinstance(sources, str) else sources)
                    if str(u).startswith("http")]
+        if o.get("remove"):
+            if not sources:
+                log.warning("product_overrides.yaml: not removing %s (needs a source link)", name)
+                continue
+            out[_key(str(name))] = {"remove": True, "status": None, "note": o.get("note") or "",
+                                    "sources": sources, "developer_fix": {}}
+            continue
         status = o.get("status")
         dev_fix = {k: o[k] for k in ("developer", "developer_type") if o.get(k)}
         if dev_fix.get("developer_type", "NMHS") not in DEVELOPER_TYPES:
@@ -657,7 +668,7 @@ def write_json(conn, config) -> dict:
     ensure_tables(conn)
     tz = config.settings["timezone"]
     products = [db.loads(r[0]) for r in conn.execute("SELECT data_json FROM products")]
-    overrides = load_overrides(config)
+    overrides = {k: o for k, o in load_overrides(config).items() if not o.get("remove")}
     names = {_key(p["name"]) for p in products}
     products += [_added_product(overrides[k]) for k in overrides
                  if k not in names and overrides[k].get("add")]

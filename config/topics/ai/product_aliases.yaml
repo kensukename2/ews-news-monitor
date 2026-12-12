@@ -63,3 +63,6 @@ Atmo:   # DOST/PAGASA launch of Atmo's AI forecast, 17 Nov 2026
 # cloud image interpretation model, not a second extreme weather forecast model.
 CMA Fengyun typhoon cloud image interpretation model (unnamed):
   - CMA AI extreme weather forecasting model built on Fengyun satellite data (unnamed)
+
+Google Research global flood forecasting model:   # same Google/WMO pilot (review 2026-12-12)
+  - Google Research global flood forecasting model (unnamed)
