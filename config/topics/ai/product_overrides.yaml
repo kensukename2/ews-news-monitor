@@ -136,3 +136,60 @@ AI platform for processing territorial information (unnamed):
   note: TerritorIA Peru uses AI for crime prevention, not for weather, water, climate or early warning.
   sources:
     - https://infobae.com/peru/2026/12/11/peru-financiara-proyectos-de-ia-para-prevenir-robos-y-tecnologia-satelital-para-prevenir-inundaciones-por-el-fenomeno-el-nino
+
+# Added by review, 2026-12-12 (user's sources):
+IWRM-K:
+  add: true
+  status: 3
+  note: >-
+    Korean integrated water management platform developed by the Korea Institute
+    of Civil Engineering and Building Technology (KICT), announced 24 August 2026.
+    It combines AI, big data, climate scenarios and hydrological models, and
+    includes AI-based precipitation forecasting (accuracy for Typhoon Hinnamnor
+    improved from 45% to 52%) and AI simulations for dam operation. Research
+    institute work; no KMA use is reported.
+  sources:
+    - https://biz.chosun.com/en/en-science/2026/08/24/SMHBF5PCUJBF3P2S37S3KRCF7Q/
+  developer: Korea Institute of Civil Engineering and Building Technology (KICT)
+  developer_type: research
+  product_type: hydrology_flood
+  areas: [hydrology, forecasting]
+  institution: Korea Institute of Civil Engineering and Building Technology
+  institution_short_name: KICT
+  institution_type: research
+  country: KR
+  aliases: [Korean integrated water management platform, Integrated Water Resources Management-Korea]
+
+REMS-MR:
+  add: true
+  status: 4
+  note: >-
+    Regional Emulation of Model Simulations – Mesoscale Resolution: 12 km climate
+    projections for New Zealand from generative AI (GANs) trained on
+    physics-based regional climate model output, covering over 20 global
+    climate models and several emissions scenarios. First version released in
+    2025 by Earth Sciences New Zealand (formerly NIWA) with UNSW.
+  sources:
+    - https://niwa.co.nz/climate-and-weather/high-resolution-climate-projections-using-physics-and-ai
+  developer: Earth Sciences New Zealand (formerly NIWA) and UNSW
+  developer_type: research
+  product_type: subseasonal_climate
+  areas: [climate_services]
+  aliases: [Regional Emulation of Model Simulations – Mesoscale Resolution]
+
+Physics-informed AI regional climate model emulator (unnamed) (Earth Sciences New Zealand):
+  add: true
+  status: 3
+  note: >-
+    Being developed by Earth Sciences New Zealand with UNSW to produce large
+    ensembles of 2-12 km climate projections; not yet complete.
+  sources:
+    - https://niwa.co.nz/climate-and-weather/high-resolution-climate-projections-using-physics-and-ai
+  developer: Earth Sciences New Zealand (formerly NIWA) and UNSW
+  developer_type: research
+  product_type: subseasonal_climate
+  areas: [climate_services]
+  institution: Earth Sciences New Zealand
+  institution_short_name: Earth Sciences NZ
+  institution_type: research
+  country: NZ

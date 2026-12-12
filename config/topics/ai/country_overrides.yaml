@@ -111,3 +111,13 @@
     limited.
   sources:
     - https://arxiv.org/abs/2504.12672
+
+"NZ":
+  status: 3
+  note: >-
+    Earth Sciences New Zealand (formerly NIWA) released REMS-MR, generative AI
+    (GAN) climate projections for New Zealand, in 2025 and is developing a
+    physics-informed AI regional climate model emulator. Research and climate
+    projections, not forecasting operations.
+  sources:
+    - https://niwa.co.nz/climate-and-weather/high-resolution-climate-projections-using-physics-and-ai
