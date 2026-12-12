@@ -106,10 +106,13 @@
 "AU":
   status: 3
   note: >-
-    A research paper tested the Bureau of Meteorology's existing
-    post-processing system on ECMWF's AI model AIFS. Evidence for Australia is
-    limited.
+    The Bureau's AI transparency statement (2 March 2026) says it uses machine
+    learning to calibrate, verify and automate forecast outputs, but does not
+    use neural network ('generative AI') systems for weather forecasting
+    outputs; their suitability is an active field of research. A research paper
+    also tested the Bureau's post-processing system on ECMWF's AIFS.
   sources:
+    - https://www.bom.gov.au/sites/default/files/2026-03/artificial-intelligence-ai-transparency-statement-2026.pdf
     - https://arxiv.org/abs/2504.12672
 
 "NZ":
