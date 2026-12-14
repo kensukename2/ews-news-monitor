@@ -18,6 +18,7 @@ from urllib.parse import urljoin, urlsplit
 from ..textutil import clean_text, find_date
 
 _A = re.compile(r'<a\s[^>]*href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', re.I | re.S)
+_STYLE = re.compile(r"<(style|script|template)\b.*?</\1>", re.I | re.S)   # not link text
 
 
 def parse_links(html_text: str, source: dict) -> list:
@@ -28,7 +29,7 @@ def parse_links(html_text: str, source: dict) -> list:
         url = urljoin(source["url"], unescape(href))
         if not pattern.search(urlsplit(url).path) or url in seen:
             continue
-        text = clean_text(unescape(inner), 400)
+        text = clean_text(unescape(_STYLE.sub(" ", inner)), 400)
         if len(text) < 10:
             continue
         seen.add(url)

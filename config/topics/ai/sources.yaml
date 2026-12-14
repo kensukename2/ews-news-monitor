@@ -101,6 +101,17 @@ en:
     agency_type: media
     enabled: true
 
+  - id: meteoswiss_press
+    name: MeteoSwiss press releases
+    type: html_links
+    url: https://www.meteoswiss.admin.ch/about-us/media.html
+    link_pattern: '^/about-us/media/press-releases/20\d\d/[a-z0-9-]+\.html$'
+    strip_pattern: '\s*Press Release \| .*$'   # link text continues with the date and summary
+    language: en
+    prefilter: relaxed        # few releases, often in German or French: Claude judges each one
+    agency_type: NMHS
+    enabled: true
+
   - id: noaa_news
     name: NOAA news
     type: rss

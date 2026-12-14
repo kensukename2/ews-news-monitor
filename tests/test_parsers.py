@@ -216,3 +216,14 @@ def test_websearch_prompt_is_specific_to_each_topic():
     assert "artificial intelligence (AI) for weather" in prompts["ai"]
     assert "Leave out results that do not mention AI" in prompts["ai"]
     assert "how early warnings were provided" not in prompts["ai"]
+
+
+def test_html_links_ignore_style_blocks_inside_links():
+    from ews_news.collectors.html_links import parse_links
+    page = ('<a href="/news/2026/ai-warnings.html"><style>:host { --x: row; }</style>'
+            'AI for thunderstorm warnings Press Release | 27 August 2026 Summary text</a>')
+    src = {"url": "https://example.org/media.html", "link_pattern": r"^/news/20\d\d/", "name": "X",
+           "language": "en", "strip_pattern": r"\s*Press Release \| .*$"}
+    [item] = parse_links(page, src)
+    assert item["title"] == "AI for thunderstorm warnings"
+    assert item["published_at"].startswith("2026-08-27")
