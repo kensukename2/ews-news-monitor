@@ -26,7 +26,12 @@ reduction purposes. This covers all parts of operations, not only forecasting:
 - hydrology and flood forecasting;
 - warnings and impact-based forecasting (impact models, risk, triggers);
 - communication and dissemination (chatbots, automated warning text, translation, apps);
-- climate services, and internal operations / IT (efficiency, computing, workflows).
+- climate services, and internal operations / IT (efficiency, computing, workflows);
+- climate science applications: climate and long-term projections (AI climate models and \
+emulators, downscaling of projections), decadal prediction, climate extremes and their \
+attribution, slow Earth system components (ice sheets, oceans, sea level, permafrost, \
+carbon cycle) and tipping points, uncertainty quantification, and hybrid AI-physics \
+modelling.
 Releases of AI weather/climate models by companies or research labs (e.g. Google \
 DeepMind, NVIDIA, Microsoft, Huawei) are RELEVANT even if no institution uses them yet. \
 Policies, guidance, training and partnerships about AI in these institutions are RELEVANT.
@@ -55,9 +60,14 @@ international = UN agencies, development banks, regional organisations; research
 universities and research institutes; private_sector = companies; NGO; other. \
 short_name: the usual acronym or short name (e.g. "ECMWF", "JMA", "NOAA"). \
 Do not list the outlet that merely published the article.
-- areas: areas of operation where AI is used (one or more): observations, \
+- areas: areas of operation or application where AI is used (one or more): observations, \
 data_processing, forecasting, guidance, hydrology, warnings, communication, \
-climate_services, operations, other. primary_area: the main one.
+climate_services, climate_projections (climate and long-term projections, climate \
+emulators, downscaling of projections), decadal_prediction, extremes_attribution (climate \
+extremes and their attribution), earth_system_tipping (slow Earth system components such \
+as ice sheets, oceans, sea level, permafrost and the carbon cycle, and tipping points), \
+uncertainty_quantification, hybrid_modelling (hybrid AI-physics models), operations, \
+other. primary_area: the main one.
 - techniques: ml_dl (machine/deep learning in general), ai_weather_model (data-driven \
 global/regional weather or climate model), llm_genai (large language models, \
 generative AI, chatbots), computer_vision, nlp_translation, other.
@@ -83,7 +93,10 @@ SEARCH_WHAT = ("artificial intelligence (AI) for weather, water, climate, early 
                "tested, put into operational use or governed by national meteorological and "
                "hydrological services, WMO centres, early warning or disaster management agencies, "
                "research institutions or companies, including related partnerships, guidance and "
-               "training. Leave out results that do not mention AI, including ordinary weather "
+               "training; also AI for climate and long-term projections, decadal prediction, climate "
+               "extremes and attribution, ice sheets, oceans and tipping points, uncertainty "
+               "quantification and hybrid AI-physics modelling. Leave out results that do not "
+               "mention AI, including ordinary weather "
                "warnings and forecasts.")
 
 MATCH_WHAT = ("the same development (the same AI model, system, project or announcement "
@@ -92,7 +105,9 @@ MATCH_WHAT = ("the same development (the same AI model, system, project or annou
 INSTITUTION_TYPES = ["NMHS", "WMO_centre", "WMO", "national_ews_agency", "other_national_agency",
                      "international", "research", "private_sector", "NGO", "other"]
 AREAS = ["observations", "data_processing", "forecasting", "guidance", "hydrology",
-         "warnings", "communication", "climate_services", "operations", "other"]
+         "warnings", "communication", "climate_services", "climate_projections", "decadal_prediction",
+         "extremes_attribution", "earth_system_tipping", "uncertainty_quantification",
+         "hybrid_modelling", "operations", "other"]
 TECHNIQUES = ["ml_dl", "ai_weather_model", "llm_genai", "computer_vision", "nlp_translation",
               "other"]
 NEWS_TYPES = ["model_release", "operational_implementation", "pilot_research",

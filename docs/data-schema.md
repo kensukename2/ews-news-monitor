@@ -112,9 +112,13 @@ Hazard values: `tropical_cyclone`, `flood`, `flash_flood`, `storm_surge`,
 | `value_added` | string or null | What the AI improves, as stated. |
 | `value_types` | list | `speed`, `accuracy`, `lead_time`, `resolution`, `cost`, `coverage`, `accessibility`, `efficiency`, `other`. |
 
-Areas of operation: `observations`, `data_processing`, `forecasting`,
-`guidance`, `hydrology`, `warnings`, `communication`, `climate_services`,
-`operations`, `other`.
+Areas of operation or application (AI News stories and AI products): `observations`,
+`data_processing`, `forecasting`, `guidance`, `hydrology`, `warnings`, `communication`,
+`climate_services`, `climate_projections`, `decadal_prediction`, `extremes_attribution`,
+`earth_system_tipping` (slow Earth components and tipping points),
+`uncertainty_quantification`, `hybrid_modelling` (hybrid AI-physics), `operations`, `other`.
+The six climate applications were added on 14 December 2026; earlier items keep the areas
+they were given.
 
 ## Database (SQLite, `state/ews.sqlite` and `state/ai.sqlite`)
 

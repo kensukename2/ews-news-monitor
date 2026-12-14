@@ -32,6 +32,10 @@ prefilter:
     - AI-powered early warning
     - AI flood forecasting
     - AI nowcasting
+    - AI climate emulator
+    - climate emulator
+    - machine learning climate
+    - hybrid AI-physics
   ai_terms:
     - AI
     - A.I.
@@ -84,6 +88,27 @@ prefilter:
     - NOAA
     - National Weather Service
     - EUMETSAT
+    # climate applications (added 2026-12-14)
+    - climate projection
+    - climate projections
+    - climate change projections
+    - decadal
+    - attribution
+    - extreme events
+    - tipping point
+    - tipping points
+    - ice sheet
+    - ice sheets
+    - sea level
+    - ocean circulation
+    - AMOC
+    - permafrost
+    - carbon cycle
+    - Earth system
+    - emulator
+    - downscaling
+    - CMIP
+    - uncertainty quantification
   exclude_terms:
     - stock market
     - earnings call
@@ -110,3 +135,6 @@ web_search:
     - "{month_en} AI early warning system disaster risk reduction alerts"
     - "{month_en} AI seasonal OR subseasonal OR climate prediction model machine learning"
     - "{month_en} company OR startup launches AI weather model OR AI forecasting platform"
+    # Climate applications (added 14 Dec 2026):
+    - "{month_en} AI climate model OR climate emulator long-term climate projections OR decadal prediction OR downscaling"
+    - "{month_en} machine learning extreme event attribution OR tipping points OR ice sheet OR ocean circulation OR hybrid AI physics climate model"

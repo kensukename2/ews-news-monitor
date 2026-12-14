@@ -11,6 +11,10 @@
     forecasting: "Forecasting & nowcasting", guidance: "Guidance & post-processing",
     hydrology: "Hydrology & floods", warnings: "Warnings & impact-based forecasting",
     communication: "Communication & dissemination", climate_services: "Climate services",
+    climate_projections: "Climate and long-term projections", decadal_prediction: "Decadal prediction",
+    extremes_attribution: "Climate extremes and attribution",
+    earth_system_tipping: "Slow Earth components and tipping points",
+    uncertainty_quantification: "Uncertainty quantification", hybrid_modelling: "Hybrid AI-physics modelling",
     operations: "Operations & IT", other: "Other",
   };
   const TYPES = {

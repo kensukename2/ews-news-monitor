@@ -64,7 +64,9 @@ PRODUCT_TYPES = ["weather_model", "nowcasting", "subseasonal_climate", "post_pro
                  "observation_data", "hydrology_flood", "warning_impact", "decision_support",
                  "llm_assistant", "other"]
 AREAS = ["observations", "data_processing", "forecasting", "guidance", "hydrology",
-         "warnings", "communication", "climate_services", "operations", "other"]
+         "warnings", "communication", "climate_services", "climate_projections", "decadal_prediction",
+         "extremes_attribution", "earth_system_tipping", "uncertainty_quantification",
+         "hybrid_modelling", "operations", "other"]
 
 SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["products"],
@@ -115,8 +117,13 @@ subseasonal_climate, post_processing (bias correction, downscaling, ensembles), 
 observation_data (observations, data processing, QC), hydrology_flood, warning_impact \
 (impact-based forecasting, warning generation), decision_support, llm_assistant \
 (chatbots, LLM tools), other.
-- areas: areas of operation (observations, data_processing, forecasting, guidance, \
-hydrology, warnings, communication, climate_services, operations, other).
+- areas: areas of operation or application (observations, data_processing, forecasting, \
+guidance, hydrology, warnings, communication, climate_services, climate_projections \
+(climate and long-term projections, climate emulators, downscaling of projections), \
+decadal_prediction, extremes_attribution (climate extremes and their attribution), \
+earth_system_tipping (slow Earth system components such as ice sheets, oceans, sea level, \
+permafrost and the carbon cycle, and tipping points), uncertainty_quantification, \
+hybrid_modelling (hybrid AI-physics models), operations, other).
 - maturity: "released" if it has been launched, made available to users or customers, \
 open-sourced, or is used in operations by anyone; otherwise "research" (paper, \
 prototype, experiment).
