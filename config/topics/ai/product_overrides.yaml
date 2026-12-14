@@ -193,3 +193,48 @@ Physics-informed AI regional climate model emulator (unnamed) (Earth Sciences Ne
   institution_short_name: Earth Sciences NZ
   institution_type: research
   country: NZ
+
+# Added by review, 2026-12-14 (Switzerland):
+MeteoSwiss deep-learning thunderstorm nowcasting model (unnamed):
+  add: true
+  status: 1
+  note: >-
+    Every five minutes, analyses radar and lightning data for all of Switzerland
+    and gives the probability of heavy rain, hail and lightning for the next
+    hour. Developed by MeteoSwiss over four years with deep learning (trained on
+    supercomputers in Lugano) and in operational use since summer 2026, for the
+    MeteoSwiss app and website; meteorologists can override it. Announced on
+    27 August 2026.
+  sources:
+    - https://www.meteoswiss.admin.ch/about-us/media/press-releases/2026/meteoschweiz-nutzt-kuenstliche-intelligenz-fuer-genauere-gewitterwarnungen.html
+    - https://www.swissinfo.ch/ger/meteoschweiz-setzt-auf-ki-f%C3%BCr-pr%C3%A4zisere-gewittervorhersagen/91962767
+  developer: MeteoSwiss
+  developer_type: NMHS
+  product_type: nowcasting
+  areas: [forecasting, warnings]
+  institution: Federal Office of Meteorology and Climatology MeteoSwiss
+  institution_short_name: MeteoSwiss
+  institution_type: NMHS
+  country: CH
+  aliases: [MeteoSwiss AI thunderstorm warnings, MeteoSchweiz KI-Gewitterwarnungen]
+
+Varda-single-1.0:
+  add: true
+  status: 3
+  note: >-
+    MeteoSwiss data-driven weather prediction system for the Alpine domain:
+    hourly deterministic forecasts on a 1 km regional mesh (31 km globally),
+    using stretched-grid graph transformer models built in the Anemoi framework.
+    Over one year of verification it was competitive with or better than
+    MeteoSwiss' operational numerical weather prediction. Published 1 October 2026.
+  sources:
+    - https://arxiv.org/abs/2610.01835
+  developer: MeteoSwiss
+  developer_type: NMHS
+  product_type: weather_model
+  areas: [forecasting]
+  institution: Federal Office of Meteorology and Climatology MeteoSwiss
+  institution_short_name: MeteoSwiss
+  institution_type: NMHS
+  country: CH
+  aliases: [Varda-single, Varda]

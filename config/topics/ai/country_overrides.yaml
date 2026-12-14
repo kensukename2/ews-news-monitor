@@ -124,3 +124,17 @@
     projections, not forecasting operations.
   sources:
     - https://niwa.co.nz/climate-and-weather/high-resolution-climate-projections-using-physics-and-ai
+
+"CH":
+  status: 1
+  note: >-
+    MeteoSwiss has used a deep-learning thunderstorm nowcasting model operationally
+    since summer 2026 (probability of heavy rain, hail and lightning for the next
+    hour, updated every five minutes; announced 27 August 2026). It is also
+    researching Varda-single-1.0, a 1 km data-driven forecast model built in the
+    Anemoi framework, and co-leads the ECMWF machine-learning project with MET Norway.
+  sources:
+    - https://www.meteoswiss.admin.ch/about-us/media/press-releases/2026/meteoschweiz-nutzt-kuenstliche-intelligenz-fuer-genauere-gewitterwarnungen.html
+    - https://www.swissinfo.ch/ger/meteoschweiz-setzt-auf-ki-f%C3%BCr-pr%C3%A4zisere-gewittervorhersagen/91962767
+    - https://arxiv.org/abs/2610.01835
+    - https://www.ecmwf.int/en/about/media-centre/aifs-blog/2026/building-shared-foundations-machine-learned-weather-prediction
