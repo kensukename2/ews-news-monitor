@@ -36,6 +36,11 @@ prefilter:
     - climate emulator
     - machine learning climate
     - hybrid AI-physics
+    - AI downscaling
+    - machine learning downscaling
+    - machine-learning downscaling
+    - deep learning downscaling
+    - generative downscaling
   ai_terms:
     - AI
     - A.I.
@@ -107,6 +112,9 @@ prefilter:
     - Earth system
     - emulator
     - downscaling
+    - downscaled
+    - super-resolution
+    - regional climate model
     - CMIP
     - uncertainty quantification
   exclude_terms:
@@ -138,3 +146,5 @@ web_search:
     # Climate applications (added 14 Dec 2026):
     - "{month_en} AI climate model OR climate emulator long-term climate projections OR decadal prediction OR downscaling"
     - "{month_en} machine learning extreme event attribution OR tipping points OR ice sheet OR ocean circulation OR hybrid AI physics climate model"
+    # Downscaling (added 15 Dec 2026):
+    - "{month_en} AI OR machine learning OR deep learning downscaling OR super-resolution weather forecast OR climate projections OR rainfall"

@@ -19,7 +19,7 @@
   };
   const TYPES = {
     weather_model: "AI weather model", nowcasting: "Nowcasting", subseasonal_climate: "Subseasonal / climate",
-    post_processing: "Post-processing", observation_data: "Observations / data", hydrology_flood: "Hydrology / flood",
+    downscaling: "Downscaling", post_processing: "Post-processing", observation_data: "Observations / data", hydrology_flood: "Hydrology / flood",
     warning_impact: "Warnings / impact", decision_support: "Decision support", llm_assistant: "LLM / assistant", other: "Other",
   };
   const DEV_TYPES = {

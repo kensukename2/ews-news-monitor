@@ -51,6 +51,8 @@ prefilter:
     - hidrológico
     - satélite
     - radar
+    - reducción de escala
+    - downscaling
     - AEMET
     - SENAMHI
     - IDEAM

@@ -2,6 +2,7 @@
 
 import copy
 import json
+from pathlib import Path
 from datetime import datetime, timezone
 from types import SimpleNamespace as NS
 
@@ -373,3 +374,25 @@ def test_removed_product_is_dropped_from_products_and_countries(ai_config, tmp_p
     names = [x["name"] for x in products.write_json(conn, ai_config)["products"]]
     assert names == ["Tool X"]
     assert {r["product"] for r in claims.collect(conn, ai_config)["KR"]} == {"Tool X"}
+
+
+def test_downscaling_is_a_product_type_with_a_site_label():
+    assert "downscaling" in products.PRODUCT_TYPES
+    assert "downscaling" in products.ARTICLE_PROMPT
+    js = (Path(__file__).resolve().parents[1] / "site" / "assets" / "products.js").read_text(encoding="utf-8")
+    assert 'downscaling: "Downscaling"' in js
+
+
+def test_review_entry_sets_the_product_type_of_an_archive_product(ai_config, tmp_path, monkeypatch):
+    conn = db.connect(ai_config.path("database"))
+    add_article(conn, ai_config, "https://l/1", [mention("Tool X"), mention("Tool Y")])
+    folder = tmp_path / "config" / "topics" / "ai"
+    folder.mkdir(parents=True)
+    (folder / "product_overrides.yaml").write_text(
+        "Tool X: {status: 3, product_type: downscaling, sources: ['https://example.org/']}\n"
+        "Tool Y: {status: 3, product_type: not_a_type, sources: ['https://example.org/']}\n")
+    monkeypatch.setattr(products, "ROOT", tmp_path)
+    confirm_claims(conn, ai_config)
+    got = {x["name"]: x for x in products.write_json(conn, ai_config)["products"]}
+    assert got["Tool X"]["product_type"] == "downscaling"
+    assert got["Tool Y"]["product_type"] != "not_a_type"

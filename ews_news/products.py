@@ -60,7 +60,7 @@ STATUS_LABELS = {
 }
 INSTITUTION_TYPES = ["NMHS", "WMO_centre", "WMO", "national_ews_agency", "other_national_agency",
                      "international", "research", "private_sector", "NGO", "other"]
-PRODUCT_TYPES = ["weather_model", "nowcasting", "subseasonal_climate", "post_processing",
+PRODUCT_TYPES = ["weather_model", "nowcasting", "subseasonal_climate", "downscaling", "post_processing",
                  "observation_data", "hydrology_flood", "warning_impact", "decision_support",
                  "llm_assistant", "other"]
 AREAS = ["observations", "data_processing", "forecasting", "guidance", "hydrology",
@@ -113,7 +113,9 @@ is in the KNOWN PRODUCTS list, use that exact name.
 - is_named: false for "(unnamed)" products.
 - developer, developer_type: who built it.
 - product_type: weather_model (global/regional AI weather model), nowcasting, \
-subseasonal_climate, post_processing (bias correction, downscaling, ensembles), \
+subseasonal_climate, downscaling (AI or machine-learning downscaling or super-resolution of \
+weather forecasts, reanalyses or climate projections to finer scales, including generative and \
+emulator-based downscaling), post_processing (bias correction, calibration, ensembles), \
 observation_data (observations, data processing, QC), hydrology_flood, warning_impact \
 (impact-based forecasting, warning generation), decision_support, llm_assistant \
 (chatbots, LLM tools), other.
@@ -607,6 +609,8 @@ def load_overrides(config) -> dict:
     An entry with `add: true` also describes a product that is not in the news
     archive (developer, developer_type, product_type, areas, institution,
     institution_type). It is listed only while no archive product has that name.
+    A valid `product_type` in an entry with a status or developer correction also
+    sets the product type of the archive product.
     An entry with `remove: true` (and a note and source) drops a product that is not
     AI for weather, water, climate or early warning; its claims then do not count
     for the countries page either."""
@@ -635,7 +639,8 @@ def load_overrides(config) -> dict:
                         "and a source link)", name)
             continue
         entry = {"status": status if status in STATUS_LABELS else None, "note": o.get("note") or "",
-                 "sources": sources, "developer_fix": dev_fix}
+                 "sources": sources, "developer_fix": dev_fix,
+                 "product_type": o.get("product_type") if o.get("product_type") in PRODUCT_TYPES else None}
         if o.get("add"):
             areas = [a for a in AREAS if a in (o.get("areas") or [])]
             if o.get("product_type") not in PRODUCT_TYPES or o.get("developer_type") not in DEVELOPER_TYPES \
@@ -688,6 +693,8 @@ def write_json(conn, config) -> dict:
         p["automatic_status"] = None if p["added"] else p["status"]
         if o and o["developer_fix"] and not p["added"]:     # who built it, corrected by review
             p.update(o["developer_fix"], developer_note=o["note"], developer_sources=o["sources"])
+        if o and o.get("product_type") and not p["added"]:  # product type, set by review
+            p["product_type"] = o["product_type"]
         if o and o["status"]:
             if o["status"] != p["status"] or p["added"]:   # the automatic text would contradict it
                 p["assessment"] = p["status_basis"] = None

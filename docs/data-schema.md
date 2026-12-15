@@ -152,7 +152,7 @@ Each product:
 | `name`, `aliases` | string, list | Display name and other names found in articles. |
 | `is_named` | bool | `false` for systems without a product name (shown as "… (unnamed)"). |
 | `developer`, `developer_type` | string | Who built it; type as for AI News institutions. |
-| `product_type` | string | `weather_model`, `nowcasting`, `subseasonal_climate`, `post_processing`, `observation_data`, `hydrology_flood`, `warning_impact`, `decision_support`, `llm_assistant`, `other`. |
+| `product_type` | string | `weather_model`, `nowcasting`, `subseasonal_climate`, `downscaling`, `post_processing`, `observation_data`, `hydrology_flood`, `warning_impact`, `decision_support`, `llm_assistant`, `other`. |
 | `areas` | list | Areas of operation (as on AI News). |
 | `released` | bool | Launched, available, open-sourced or used operationally by anyone. |
 | `deployments` | list | `{"institution", "short_name", "type", "country", "stage", "eligible", "check_reason", "last_date"}`; `stage` is `operational`, `testing`, `planned` or `research` (most advanced stage per institution, after the check); `eligible` = NMHS or WMO centre; `check_reason` is null for types that are not checked (e.g. companies). |

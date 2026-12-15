@@ -42,7 +42,7 @@ MAZU:
 #   developer_type and institution_type: NMHS, WMO_centre, WMO,
 #     national_ews_agency, other_national_agency, international, research,
 #     private_sector, NGO, other
-#   product_type: weather_model, nowcasting, subseasonal_climate,
+#   product_type: weather_model, nowcasting, subseasonal_climate, downscaling,
 #     post_processing, observation_data, hydrology_flood, warning_impact,
 #     decision_support, llm_assistant, other
 #   areas: observations, data_processing, forecasting, guidance, hydrology,
@@ -173,8 +173,8 @@ REMS-MR:
     - https://niwa.co.nz/climate-and-weather/high-resolution-climate-projections-using-physics-and-ai
   developer: Earth Sciences New Zealand (formerly NIWA) and UNSW
   developer_type: research
-  product_type: subseasonal_climate
-  areas: [climate_services]
+  product_type: downscaling
+  areas: [climate_services, climate_projections]
   aliases: [Regional Emulation of Model Simulations – Mesoscale Resolution]
 
 Physics-informed AI regional climate model emulator (unnamed) (Earth Sciences New Zealand):
@@ -187,8 +187,8 @@ Physics-informed AI regional climate model emulator (unnamed) (Earth Sciences Ne
     - https://niwa.co.nz/climate-and-weather/high-resolution-climate-projections-using-physics-and-ai
   developer: Earth Sciences New Zealand (formerly NIWA) and UNSW
   developer_type: research
-  product_type: subseasonal_climate
-  areas: [climate_services]
+  product_type: downscaling
+  areas: [climate_services, climate_projections]
   institution: Earth Sciences New Zealand
   institution_short_name: Earth Sciences NZ
   institution_type: research
